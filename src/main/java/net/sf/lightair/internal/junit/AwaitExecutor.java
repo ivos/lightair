@@ -19,7 +19,7 @@ public class AwaitExecutor {
 		String[] fileNames = await.value();
 		String profile = await.profile();
 		log.info(
-			"Awaiting verification of the database for test method {} and profile {} with configured file names {}.",
+			"Awaiting verification of the database for test method {} and profile [{}] with configured file names {}.",
 			testMethod, profile, fileNames);
 		StopWatch stopWatch = ExecutorUtils.startStopWatch(log);
 

@@ -56,6 +56,15 @@ to designate their datasets to be applied on the profile connection.
 We can also use `@Setup.List` and `@Verify.List` to set up and verify
 multiple databases on the same test class or test method.
 
+**Set up the base directory for the resolution of XML dataset files**\
+Light Air by default reads the XML dataset files from the classpath.
+Alternatively, if the `LIGHT_AIR_TEST_SOURCES_DIRECTORY` system (environment) property is set,
+Light Air will look for XML dataset files in this directory instead.
+
+```bash
+LIGHT_AIR_TEST_SOURCES_DIRECTORY=src/test/java java ...
+```
+
 **Override XSD directory**\
 Light Air by default generates XSD file\(s) into the `src/test/java` directory.
 You can override this by setting the `xsd.directory` in the main properties file:

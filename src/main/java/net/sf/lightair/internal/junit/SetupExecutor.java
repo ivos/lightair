@@ -18,7 +18,7 @@ public class SetupExecutor {
 	public void execute(Setup setup, Method testMethod) {
 		String[] fileNames = setup.value();
 		String profile = setup.profile();
-		log.info("Setting up database for test method {} and profile {} with configured file names {}.",
+		log.info("Setting up database for test method {} and profile [{}] with configured file names {}.",
 			testMethod, profile, fileNames);
 		StopWatch stopWatch = ExecutorUtils.startStopWatch(log);
 

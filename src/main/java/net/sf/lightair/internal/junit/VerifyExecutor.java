@@ -18,7 +18,7 @@ public class VerifyExecutor {
 	public void execute(Verify verify, Method testMethod) {
 		String[] fileNames = verify.value();
 		String profile = verify.profile();
-		log.info("Verifying database for test method {} and profile {} with configured file names {}.",
+		log.info("Verifying database for test method {} and profile [{}] with configured file names {}.",
 			testMethod, profile, fileNames);
 		StopWatch stopWatch = ExecutorUtils.startStopWatch(log);
 

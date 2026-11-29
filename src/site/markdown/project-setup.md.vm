@@ -61,30 +61,45 @@ Logback is recommended.
 
 #[[### Test resources]]#
 
-The XML dataset files are expected to be next to the test class, in the same package.
+Keep the XML dataset files next to the test class, in the same package.
 This way you are not required to chase them all over the project
 or switch regularly between the test class directory and test resources directory.
 
-To support this properly in Maven, use the following:
+There are 2 options how to support this:
 
-```xml
-<build>
-  <testResources>
-    <testResource>
-      <directory>src/test/resources</directory>
-    </testResource>
-    <testResource>
-      <directory>src/test/java</directory>
-      <includes>
-        <include>**</include>
-      </includes>
-      <excludes>
-        <exclude>**/*.java</exclude>
-      </excludes>
-    </testResource>
-  </testResources>
-</build>
-```
+- Light Air by default reads the XML dataset files from the classpath,
+  so e.g. in a Maven project you can copy the XML dataset files to the classpath like this:
+    ```xml
+    <build>
+      <testResources>
+        <testResource>
+          <directory>src/test/java</directory>
+          <excludes>
+            <exclude>**/*.java</exclude>
+          </excludes>
+        </testResource>
+      </testResources>
+    </build>
+    ```
+- Alternatively, you can let Light Air read the XML dataset files directly from the test sources directory.
+  [Configure](features/configure.html) the `LIGHT_AIR_TEST_SOURCES_DIRECTORY` property to enable this.
+  E.g. in a Maven project you can set it to `src/test/java` like this:
+  ```xml
+  <build>
+    <pluginManagement>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-failsafe-plugin</artifactId>
+      <configuration>
+        <environmentVariables>
+          <LIGHT_AIR_TEST_SOURCES_DIRECTORY>src/test/java</LIGHT_AIR_TEST_SOURCES_DIRECTORY>
+        </environmentVariables>
+      </configuration>
+    </plugin>
+    </pluginManagement>
+  </build>
+  ```
+
 
 #[[### Integration tests profile]]#
 

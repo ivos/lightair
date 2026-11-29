@@ -6,8 +6,10 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.lang.reflect.Method;
+import java.net.URL;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -27,7 +29,9 @@ public class DataSetResolverTest {
 
 	@Test
 	public void resolveIfExists_Exists() {
-		assertEquals(fileName, new File(r.resolveIfExists(testMethod, fileName).getPath()).getName());
+		URL url = r.resolveIfExists(testMethod, fileName);
+		assertNotNull(url);
+		assertEquals(fileName, new File(url.getPath()).getName());
 	}
 
 	@Test
