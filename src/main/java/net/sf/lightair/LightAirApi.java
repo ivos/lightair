@@ -62,8 +62,6 @@ public class LightAirApi implements Keywords {
 
 	private static final Logger log = LoggerFactory.getLogger(LightAirApi.class);
 
-	public static final String PROPERTIES_PROPERTY_NAME = "LIGHT_AIR_PROPERTIES";
-
 	private static String propertiesFileName;
 	private static Map<String, Map<String, String>> properties;
 	private static Map<String, Connection> connections;
@@ -77,7 +75,7 @@ public class LightAirApi implements Keywords {
 	 * @return file name
 	 */
 	public static String getPropertiesFileName() {
-		String fileName = System.getProperty(PROPERTIES_PROPERTY_NAME);
+		String fileName = System.getProperty(ENV_PROPERTIES_PROPERTY_NAME);
 		if (null == fileName) {
 			fileName = DEFAULT_PROPERTIES_FILE_NAME;
 		}
