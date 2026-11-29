@@ -44,7 +44,7 @@ public class DataSetResolver implements Keywords {
 			if (fileNames.length == 0) {
 				fileNames = addDefaultFile(testMethod, suffix, resources);
 			} else {
-				addExplicitFiles(testMethod, fileNames, resources);
+				addExplicitFiles(testMethod.getDeclaringClass(), fileNames, resources);
 			}
 			return resources;
 		} catch (RuntimeException e) {
@@ -106,13 +106,13 @@ public class DataSetResolver implements Keywords {
 		Class<?> testClass = testMethod.getDeclaringClass();
 		String dataSetName = getDefaultClassMethodFileName(testMethod,
 			testClass, suffix);
-		URL url = resolveIfExists(testMethod, dataSetName);
+		URL url = resolveIfExists(testClass, dataSetName);
 		if (null == url) {
 			dataSetName = getDefaultMethodFileName(testMethod, suffix);
-			url = resolveIfExists(testMethod, dataSetName);
+			url = resolveIfExists(testClass, dataSetName);
 			if (null == url) {
 				dataSetName = getDefaultClassFileName(testClass, suffix);
-				url = resolve(testMethod, dataSetName);
+				url = resolve(testClass, dataSetName);
 			}
 		}
 		resources.add(url);
@@ -122,13 +122,13 @@ public class DataSetResolver implements Keywords {
 	/**
 	 * Add resolved explicit files to the list of files.
 	 *
-	 * @param testMethod Test method
-	 * @param fileNames  Names of explicit files
-	 * @param files      Resolved explicit files are added to this list
+	 * @param testClass Test class
+	 * @param fileNames Names of explicit files
+	 * @param files     Resolved explicit files are added to this list
 	 */
-	private void addExplicitFiles(Method testMethod, String[] fileNames, List<URL> files) {
+	private void addExplicitFiles(Class<?> testClass, String[] fileNames, List<URL> files) {
 		for (String fileName : fileNames) {
-			URL resource = resolve(testMethod, fileName);
+			URL resource = resolve(testClass, fileName);
 			files.add(resource);
 		}
 	}
@@ -136,12 +136,12 @@ public class DataSetResolver implements Keywords {
 	/**
 	 * Resolve a file by its name relative to a class declaring the test method.
 	 *
-	 * @param testMethod Test method
-	 * @param fileName   File name to resolve
+	 * @param testClass Test class
+	 * @param fileName  File name to resolve
 	 * @return Resolved file
 	 */
-	public URL resolve(Method testMethod, String fileName) {
-		URL url = resolveIfExists(testMethod, fileName);
+	public URL resolve(Class<?> testClass, String fileName) {
+		URL url = resolveIfExists(testClass, fileName);
 		if (null == url) {
 			throw new RuntimeException("Data set not found [" + fileName + "].");
 		}
@@ -151,13 +151,11 @@ public class DataSetResolver implements Keywords {
 	/**
 	 * Resolve a file by its name relative to a class declaring the test method.
 	 *
-	 * @param testMethod Test method
-	 * @param fileName   File name to resolve
+	 * @param testClass Test class
+	 * @param fileName  File name to resolve
 	 * @return Resolved file or null if no such file exists
 	 */
-	public URL resolveIfExists(Method testMethod, String fileName) {
-		Class<?> testClass = testMethod.getDeclaringClass();
-
+	public URL resolveIfExists(Class<?> testClass, String fileName) {
 		if (testSourcesDirectory != null) {
 			log.trace("Resolving dataset file [{}] from test sources [{}] relative to class [{}].",
 				fileName, testSourcesDirectory, testClass);

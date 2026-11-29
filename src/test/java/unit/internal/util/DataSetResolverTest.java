@@ -5,7 +5,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
-import java.lang.reflect.Method;
 import java.net.URL;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -16,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 public class DataSetResolverTest {
 
 	DataSetResolver r = new DataSetResolver();
-	Method testMethod;
+	Class<?> testClass;
 	String fileName = "file.txt";
 
 	public void aMethod() {
@@ -24,30 +23,31 @@ public class DataSetResolverTest {
 
 	@BeforeEach
 	public void before() throws Exception {
-		testMethod = DataSetResolverTest.class.getDeclaredMethod("aMethod", (Class<?>[]) null);
+		testClass = DataSetResolverTest.class.getDeclaredMethod("aMethod", (Class<?>[]) null)
+			.getDeclaringClass();
 	}
 
 	@Test
 	public void resolveIfExists_Exists() {
-		URL url = r.resolveIfExists(testMethod, fileName);
+		URL url = r.resolveIfExists(testClass, fileName);
 		assertNotNull(url);
 		assertEquals(fileName, new File(url.getPath()).getName());
 	}
 
 	@Test
 	public void resolveIfExists_NotExists() {
-		assertNull(r.resolveIfExists(testMethod, "nonexistent"));
+		assertNull(r.resolveIfExists(testClass, "nonexistent"));
 	}
 
 	@Test
 	public void resolve_Exists() {
-		assertEquals(fileName, new File(r.resolve(testMethod, fileName).getPath()).getName());
+		assertEquals(fileName, new File(r.resolve(testClass, fileName).getPath()).getName());
 	}
 
 	@Test
 	public void resolve_NotExists() {
 		try {
-			r.resolve(testMethod, "nonexistent");
+			r.resolve(testClass, "nonexistent");
 			fail("Should throw");
 		} catch (RuntimeException e) {
 			assertEquals("Data set not found [nonexistent].", e.getMessage());
