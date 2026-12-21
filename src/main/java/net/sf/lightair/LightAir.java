@@ -33,8 +33,7 @@ import java.util.List;
 public class LightAir implements InvocationInterceptor, Keywords {
 
 	static {
-		LightAirApi.initialize(LightAirApi.getPropertiesFileName());
-		Runtime.getRuntime().addShutdownHook(new Thread(LightAirApi::shutdown));
+		LightAirApi.initializeWithShutdownOnExit();
 	}
 
 	@Override

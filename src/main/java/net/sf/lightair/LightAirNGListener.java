@@ -29,8 +29,7 @@ import java.lang.reflect.Method;
 public class LightAirNGListener implements IInvokedMethodListener, ITestListener {
 
 	static {
-		LightAirApi.initialize(LightAirApi.getPropertiesFileName());
-		Runtime.getRuntime().addShutdownHook(new Thread(LightAirApi::shutdown));
+		LightAirApi.initializeWithShutdownOnExit();
 	}
 
 	/**

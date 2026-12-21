@@ -91,9 +91,19 @@ public class LightAirApi implements Keywords {
 
 	/**
 	 * Initialize Light Air using the default properties file name.
+	 * <p>
+	 * NOTE: ALWAYS call {@link LightAirApi#shutdown()} after initialize() to properly release resources.
 	 */
 	public static void initialize() {
 		initialize(getPropertiesFileName());
+	}
+
+	/**
+	 * Initialize Light Air using the default properties file name, ensuring clean shutdown on JVM exit.
+	 */
+	public static void initializeWithShutdownOnExit() {
+		initialize(getPropertiesFileName());
+		Runtime.getRuntime().addShutdownHook(new Thread(LightAirApi::shutdown));
 	}
 
 	/**
@@ -107,6 +117,8 @@ public class LightAirApi implements Keywords {
 	 * Re-initialize already initialized Light Air.
 	 * <p>
 	 * Reloads the properties file(s) and cleanly re-initializes Light Air.
+	 * <p>
+	 * NOTE: ALWAYS call {@link LightAirApi#shutdown()} after initialize() to properly release resources.
 	 */
 	public static void reInitialize() {
 		State.reInitialize();
