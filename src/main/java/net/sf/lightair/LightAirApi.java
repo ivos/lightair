@@ -2,20 +2,18 @@ package net.sf.lightair;
 
 import net.sf.lightair.internal.Awaiting;
 import net.sf.lightair.internal.Compare;
-import net.sf.lightair.internal.Connections;
 import net.sf.lightair.internal.Convert;
 import net.sf.lightair.internal.Keywords;
 import net.sf.lightair.internal.Properties;
 import net.sf.lightair.internal.Report;
+import net.sf.lightair.internal.State;
 import net.sf.lightair.internal.Xml;
 import net.sf.lightair.internal.Xsd;
-import net.sf.lightair.internal.auto.Index;
 import net.sf.lightair.internal.db.Delete;
 import net.sf.lightair.internal.db.ExecuteQuery;
 import net.sf.lightair.internal.db.ExecuteUpdate;
 import net.sf.lightair.internal.db.Insert;
 import net.sf.lightair.internal.db.Select;
-import net.sf.lightair.internal.db.Structure;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -27,6 +25,9 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import static net.sf.lightair.internal.State.getState;
+import static net.sf.lightair.internal.State.state;
 
 /**
  * Light Air's programmatic API.
@@ -62,11 +63,6 @@ public class LightAirApi implements Keywords {
 
 	private static final Logger log = LoggerFactory.getLogger(LightAirApi.class);
 
-	private static String propertiesFileName;
-	private static Map<String, Map<String, String>> properties;
-	private static Map<String, Connection> connections;
-	private static Map<String, Map<String, Map<String, Map<String, Object>>>> structures;
-	private static Map<String, String> index;
 	private static Clock clock = Clock.systemDefaultZone();
 
 	/**
@@ -90,19 +86,21 @@ public class LightAirApi implements Keywords {
 	 * @param propertiesFileName file name of the main Light Air properties
 	 */
 	public static void initialize(String propertiesFileName) {
-		log.info("Initializing Light Air.");
-		LightAirApi.propertiesFileName = propertiesFileName;
-		performInitialization();
-		log.debug("Light Air has initialized.");
+		State.initialize(propertiesFileName);
+	}
+
+	/**
+	 * Initialize Light Air using the default properties file name.
+	 */
+	public static void initialize() {
+		initialize(getPropertiesFileName());
 	}
 
 	/**
 	 * Shutdown previously initialized Light Air to properly release resources, like DB connections.
 	 */
 	public static void shutdown() {
-		log.debug("Shutting down Light Air.");
-		performShutdown();
-		log.info("Light Air has shut down.");
+		State.shutdown();
 	}
 
 	/**
@@ -111,10 +109,7 @@ public class LightAirApi implements Keywords {
 	 * Reloads the properties file(s) and cleanly re-initializes Light Air.
 	 */
 	public static void reInitialize() {
-		log.info("Re-initializing Light Air.");
-		performShutdown();
-		performInitialization();
-		log.debug("Light Air has re-initialized.");
+		State.reInitialize();
 	}
 
 	/**
@@ -124,7 +119,7 @@ public class LightAirApi implements Keywords {
 	 */
 	public static void ensureInitialized(String propertiesFileName) {
 		log.trace("Ensuring Light Air has been initialized.");
-		if (null == index) {
+		if (state().isEmpty()) {
 			initialize(propertiesFileName);
 		}
 	}
@@ -134,31 +129,16 @@ public class LightAirApi implements Keywords {
 	 */
 	public static void ensureShutdown() {
 		log.trace("Ensuring Light Air has been shutdown.");
-		if (null != properties) {
+		if (state().isPresent()) {
 			shutdown();
 		}
-	}
-
-	private static void performInitialization() {
-		properties = Properties.load(propertiesFileName);
-		connections = Connections.open(properties);
-		structures = Structure.loadAll(properties, connections);
-		index = Index.readAndUpdate(properties, structures);
-	}
-
-	private static void performShutdown() {
-		Connections.close(connections);
-		index = null;
-		structures = null;
-		connections = null;
-		properties = null;
 	}
 
 	/**
 	 * Generate XSD files from the database structure.
 	 */
 	public static void generateXsd() {
-		Xsd.generate(properties, structures);
+		Xsd.generate(getState().getProperties(), getState().getStructures());
 	}
 
 	/**
@@ -169,13 +149,14 @@ public class LightAirApi implements Keywords {
 	public static void setup(Map<String, List<String>> fileNames) {
 		log.info("Performing setup for files {}.", fileNames);
 		Map<String, List<Map<String, Object>>> xmlDatasets = Xml.read(fileNames);
-		Map<String, List<Map<String, Object>>> datasets = Convert.convert(clock, structures, index, xmlDatasets);
+		Map<String, List<Map<String, Object>>> datasets = Convert.convert(clock, getState().getStructures(),
+			getState().getIndex(), xmlDatasets);
 
 		for (String profile : datasets.keySet()) {
-			Map<String, String> profileProperties = properties.get(profile);
-			Map<String, Map<String, Map<String, Object>>> profileStructure = structures.get(profile);
+			Map<String, String> profileProperties = getState().getProperties().get(profile);
+			Map<String, Map<String, Map<String, Object>>> profileStructure = getState().getStructures().get(profile);
 			List<Map<String, Object>> dataset = datasets.get(profile);
-			Connection connection = connections.get(profile);
+			Connection connection = getState().getConnections().get(profile);
 
 			List<Map<String, Object>> statements = new ArrayList<>();
 			statements.addAll(Delete.create(profileProperties, profileStructure, dataset));
@@ -211,7 +192,7 @@ public class LightAirApi implements Keywords {
 	 */
 	public static void await(Map<String, List<String>> fileNames) {
 		log.info("Performing await for files {}.", fileNames);
-		Map<String, String> defaultProfileProperties = properties.get(DEFAULT_PROFILE);
+		Map<String, String> defaultProfileProperties = getState().getProperties().get(DEFAULT_PROFILE);
 		long defaultProfileLimit = Properties.getLimit(defaultProfileProperties);
 
 		String report = Awaiting.awaitEmpty(defaultProfileLimit, () -> generateReport(fileNames));
@@ -225,21 +206,21 @@ public class LightAirApi implements Keywords {
 	private static String generateReport(Map<String, List<String>> fileNames) {
 		Map<String, List<Map<String, Object>>> xmlDatasets = Xml.read(fileNames);
 		Map<String, List<Map<String, Object>>> expectedDatasets =
-			Convert.convert(clock, structures, index, xmlDatasets);
+			Convert.convert(clock, getState().getStructures(), getState().getIndex(), xmlDatasets);
 
 		Map<String, Map<String, List<Map<String, Object>>>> actualDatasets = new LinkedHashMap<>();
 		for (String profile : expectedDatasets.keySet()) {
-			Map<String, String> profileProperties = properties.get(profile);
-			Map<String, Map<String, Map<String, Object>>> profileStructure = structures.get(profile);
+			Map<String, String> profileProperties = getState().getProperties().get(profile);
+			Map<String, Map<String, Map<String, Object>>> profileStructure = getState().getStructures().get(profile);
 			List<Map<String, Object>> expectedDataset = expectedDatasets.get(profile);
-			Connection connection = connections.get(profile);
+			Connection connection = getState().getConnections().get(profile);
 
 			List<Map<String, Object>> statements = Select.create(profileProperties, profileStructure, expectedDataset);
 			actualDatasets.put(profile, ExecuteQuery.run(connection, statements));
 		}
 		actualDatasets = Collections.unmodifiableMap(actualDatasets);
 
-		Map<String, String> defaultProfileProperties = properties.get(DEFAULT_PROFILE);
+		Map<String, String> defaultProfileProperties = getState().getProperties().get(DEFAULT_PROFILE);
 		Map<String, Map<String, Map<String, List<?>>>> differences =
 			Compare.compare(defaultProfileProperties, expectedDatasets, actualDatasets);
 		return Report.report(differences);
@@ -251,6 +232,7 @@ public class LightAirApi implements Keywords {
 	 * @param clock Clock instance to be used
 	 */
 	public static void setClock(Clock clock) {
+		log.info("Setting clock to {}.", clock);
 		LightAirApi.clock = clock;
 	}
 

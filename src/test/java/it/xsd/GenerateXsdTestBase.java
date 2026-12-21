@@ -33,6 +33,7 @@ public class GenerateXsdTestBase extends TemplatingTestBase {
 
 	protected void perform(String db, String propertiesFileName) throws IOException {
 		FileUtils.deleteDirectory(new File(GENERATED_DIR));
+		LightAirApi.ensureShutdown();
 		LightAirApi.initialize(propertiesFileName);
 		try {
 			LightAirApi.generateXsd();
