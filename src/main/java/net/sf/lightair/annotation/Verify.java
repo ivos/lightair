@@ -1,6 +1,7 @@
 package net.sf.lightair.annotation;
 
 import java.lang.annotation.Documented;
+import java.lang.annotation.Repeatable;
 import java.lang.annotation.Retention;
 import java.lang.annotation.Target;
 
@@ -68,6 +69,7 @@ import static java.lang.annotation.RetentionPolicy.RUNTIME;
 @Target({TYPE, METHOD})
 @Retention(RUNTIME)
 @Documented
+@Repeatable(Verify.List.class)
 public @interface Verify {
 
 	/**

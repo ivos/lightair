@@ -30,7 +30,8 @@ public class MethodVsClassSetupTest extends SetupTestBase {
 	 */
 	@Test
 	@org.testng.annotations.Test
-	@Setup.List({@Setup("custom-setup-1.xml"), @Setup("custom-setup-2.xml")})
+	@Setup("custom-setup-1.xml")
+	@Setup("custom-setup-2.xml")
 	public void methodSetupList() {
 		verifyPersons("Jane", "Sue");
 	}

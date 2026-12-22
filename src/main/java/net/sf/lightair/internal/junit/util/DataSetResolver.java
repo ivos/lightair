@@ -55,8 +55,7 @@ public class DataSetResolver implements Keywords {
 	 * @return Default test method file name
 	 */
 	private String getDefaultClassMethodFileName(Method testMethod, Class<?> testClass, String suffix) {
-		return testClass.getSimpleName() + '.' + testMethod.getName() + suffix
-			+ DATA_SET_FILE_EXTENSION;
+		return testClass.getSimpleName() + '.' + testMethod.getName() + suffix + DATA_SET_FILE_EXTENSION;
 	}
 
 	/**
