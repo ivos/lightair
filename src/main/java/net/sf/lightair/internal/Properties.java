@@ -20,13 +20,14 @@ public class Properties implements Keywords {
 
 	public static final String PROFILE_PREFIX = "profile.";
 
-	public static final Map<String, String> envOverrides = new LinkedHashMap<String, String>() {{
+	public static final Map<String, String> envOverrides = new LinkedHashMap<>() {{
 		put(ENV_DATABASE_DRIVER_CLASS_NAME, DATABASE_DRIVER_CLASS_NAME);
 		put(ENV_DATABASE_CONNECTION_URL, DATABASE_CONNECTION_URL);
 		put(ENV_DATABASE_USER_NAME, DATABASE_USER_NAME);
 		put(ENV_DATABASE_PASSWORD, DATABASE_PASSWORD);
 		put(ENV_DATABASE_SCHEMA, DATABASE_SCHEMA);
 		put(ENV_TIME_DIFFERENCE_LIMIT_MILLIS, TIME_DIFFERENCE_LIMIT_MILLIS);
+		put(ENV_TEST_SOURCES_DIRECTORY, TEST_SOURCES_DIRECTORY);
 	}};
 
 	public static Map<String, Map<String, String>> load(String fileName) {

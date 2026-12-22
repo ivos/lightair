@@ -36,7 +36,7 @@ public class BinaryValueFailureTest extends CommonTestBase {
 	}
 
 	public void testVerifyException(Throwable error) {
-		String msg = "Differences found between the expected data set and actual database content.\n" +
+		String msg = "Differences found between the expected dataset and actual database content.\n" +
 			"Found differences for table a:\n" +
 			"  Different row: {id=1, a1=/ty6CYdlQyI=}\n" +
 			"   Best matching differences: \n" +

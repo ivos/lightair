@@ -61,30 +61,34 @@ Logback is recommended.
 
 #[[### Test resources]]#
 
-The XML dataset files are expected to be next to the test class, in the same package.
-This way you are not required to chase them all over the project
-or switch regularly between the test class directory and test resources directory.
+Keep the XML dataset files next to the test class, in the same package.
+In this way you are not required to switch regularly between the test class directory
+and the test resources directory.
 
-To support this properly in Maven, use the following:
+Light Air by default reads the XML dataset files from the classpath,
+however Maven is not copying XML dataset files from Java source directories to the classpath automatically.
 
-```xml
-<build>
-  <testResources>
-    <testResource>
-      <directory>src/test/resources</directory>
-    </testResource>
-    <testResource>
-      <directory>src/test/java</directory>
-      <includes>
-        <include>**</include>
-      </includes>
-      <excludes>
-        <exclude>**/*.java</exclude>
-      </excludes>
-    </testResource>
-  </testResources>
-</build>
-```
+To support collocation of XML dataset files with the Java test classes, you have two options:
+
+- You can set up Maven to copy the XML dataset files to the classpath manually like this:
+    ```xml
+    <build>
+      <testResources>
+        <testResource>
+          <directory>src/test/java</directory>
+          <excludes>
+            <exclude>**/*.java</exclude>
+          </excludes>
+        </testResource>
+      </testResources>
+    </build>
+    ```
+- Alternatively, you can let Light Air read the XML dataset files directly from the test sources directory.
+  [Configure](features/configure.html) the `test.sources.directory` property
+  in the main properties file to enable this.
+  ```properties
+  test.sources.directory=src/test/java
+  ```
 
 #[[### Integration tests profile]]#
 

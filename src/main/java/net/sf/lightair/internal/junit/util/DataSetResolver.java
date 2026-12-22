@@ -1,5 +1,7 @@
 package net.sf.lightair.internal.junit.util;
 
+import net.sf.lightair.internal.Keywords;
+import net.sf.lightair.internal.TestFileResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -8,16 +10,23 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Resolves dataset files by their file names relative to the class declaring
  * the test method.
  */
-public class DataSetResolver {
+public class DataSetResolver implements Keywords {
 
-	private final Logger log = LoggerFactory.getLogger(getClass());
+	private static final Logger log = LoggerFactory.getLogger(DataSetResolver.class);
 
 	private static final String DATA_SET_FILE_EXTENSION = ".xml";
+
+	private final TestFileResolver testFileResolver;
+
+	public DataSetResolver(TestFileResolver testFileResolver) {
+		this.testFileResolver = testFileResolver;
+	}
 
 	public List<URL> resolve(String profile, Method testMethod, String suffix, String... fileNames) {
 		log.debug("Resolving dataset for method {} with suffix [{}] and configured file names {}.",
@@ -27,11 +36,12 @@ public class DataSetResolver {
 			if (fileNames.length == 0) {
 				fileNames = addDefaultFile(testMethod, suffix, resources);
 			} else {
-				addExplicitFiles(testMethod, fileNames, resources);
+				addExplicitFiles(testMethod.getDeclaringClass(), fileNames, resources);
 			}
 			return resources;
 		} catch (RuntimeException e) {
-			throw new RuntimeException("Data set not found " + Arrays.toString(fileNames) + ".", e);
+			String datasetName = fileNames.length == 0 ? "<default>" : Arrays.toString(fileNames);
+			throw new RuntimeException("Dataset not found: " + datasetName + ".", e);
 		}
 	}
 
@@ -45,8 +55,7 @@ public class DataSetResolver {
 	 * @return Default test method file name
 	 */
 	private String getDefaultClassMethodFileName(Method testMethod, Class<?> testClass, String suffix) {
-		return testClass.getSimpleName() + '.' + testMethod.getName() + suffix
-			+ DATA_SET_FILE_EXTENSION;
+		return testClass.getSimpleName() + '.' + testMethod.getName() + suffix + DATA_SET_FILE_EXTENSION;
 	}
 
 	/**
@@ -86,59 +95,31 @@ public class DataSetResolver {
 	 */
 	private String[] addDefaultFile(Method testMethod, String suffix, List<URL> resources) {
 		Class<?> testClass = testMethod.getDeclaringClass();
-		String dataSetName = getDefaultClassMethodFileName(testMethod,
-			testClass, suffix);
-		URL url = resolveIfExists(testMethod, dataSetName);
-		if (null == url) {
+		String dataSetName = getDefaultClassMethodFileName(testMethod, testClass, suffix);
+		Optional<URL> url = testFileResolver.resolveIfExists(testClass, dataSetName);
+		if (url.isEmpty()) {
 			dataSetName = getDefaultMethodFileName(testMethod, suffix);
-			url = resolveIfExists(testMethod, dataSetName);
-			if (null == url) {
+			url = testFileResolver.resolveIfExists(testClass, dataSetName);
+			if (url.isEmpty()) {
 				dataSetName = getDefaultClassFileName(testClass, suffix);
-				url = resolve(testMethod, dataSetName);
+				url = Optional.of(testFileResolver.resolve(testClass, dataSetName));
 			}
 		}
-		resources.add(url);
+		resources.add(url.get());
 		return new String[]{dataSetName};
 	}
 
 	/**
 	 * Add resolved explicit files to the list of files.
 	 *
-	 * @param testMethod Test method
-	 * @param fileNames  Names of explicit files
-	 * @param files      Resolved explicit files are added to this list
+	 * @param testClass Test class
+	 * @param fileNames Names of explicit files
+	 * @param files     Resolved explicit files are added to this list
 	 */
-	private void addExplicitFiles(Method testMethod, String[] fileNames, List<URL> files) {
+	private void addExplicitFiles(Class<?> testClass, String[] fileNames, List<URL> files) {
 		for (String fileName : fileNames) {
-			URL resource = resolve(testMethod, fileName);
+			URL resource = testFileResolver.resolve(testClass, fileName);
 			files.add(resource);
 		}
-	}
-
-	/**
-	 * Resolve a file by its name relative to a class declaring the test method.
-	 *
-	 * @param testMethod Test method
-	 * @param fileName   File name to resolve
-	 * @return Resolved file
-	 */
-	public URL resolve(Method testMethod, String fileName) {
-		URL url = resolveIfExists(testMethod, fileName);
-		if (null == url) {
-			throw new RuntimeException("Data set not found [" + fileName + "].");
-		}
-		return url;
-	}
-
-	/**
-	 * Resolve a file by its name relative to a class declaring the test method.
-	 *
-	 * @param testMethod Test method
-	 * @param fileName   File name to resolve
-	 * @return Resolved file or null if no such file exists
-	 */
-	public URL resolveIfExists(Method testMethod, String fileName) {
-		Class<?> testClass = testMethod.getDeclaringClass();
-		return testClass.getResource(fileName);
 	}
 }

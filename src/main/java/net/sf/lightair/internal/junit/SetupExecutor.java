@@ -15,10 +15,16 @@ public class SetupExecutor {
 
 	private final Logger log = LoggerFactory.getLogger(SetupExecutor.class);
 
+	private final DataSetResolver dataSetResolver;
+
+	public SetupExecutor(DataSetResolver dataSetResolver) {
+		this.dataSetResolver = dataSetResolver;
+	}
+
 	public void execute(Setup setup, Method testMethod) {
 		String[] fileNames = setup.value();
 		String profile = setup.profile();
-		log.info("Setting up database for test method {} and profile {} with configured file names {}.",
+		log.info("Setting up database for test method {} and profile [{}] with configured file names {}.",
 			testMethod, profile, fileNames);
 		StopWatch stopWatch = ExecutorUtils.startStopWatch(log);
 
@@ -30,18 +36,5 @@ public class SetupExecutor {
 			stopWatch.stop();
 			log.debug("Database set up in {} ms.", stopWatch.getTime());
 		}
-	}
-
-	// beans and their setters:
-
-	private DataSetResolver dataSetResolver;
-
-	/**
-	 * Set dataset resolver
-	 *
-	 * @param dataSetResolver resolver
-	 */
-	public void setDataSetResolver(DataSetResolver dataSetResolver) {
-		this.dataSetResolver = dataSetResolver;
 	}
 }

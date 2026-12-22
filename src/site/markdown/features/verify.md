@@ -74,16 +74,14 @@ public class MyTest {
 ```
 
 **Specify multiple @Verify annotations**\
-Use `@Verify.List` annotation to define **multiple** `@Verify` **annotations**
-for the same test class or test method.
+Define **multiple** `@Verify` **annotations** for the same test class or test method.
 
 _Examples:_
 
 ```java
-@Verify.List({
-  @Verify("verify-h2.xml"),
-  @Verify(value = "verify-hsql.xml", profile = "hsql"),
-  @Verify(value = { "verify-ora-1.xml", "verify-ora-2.xml" }, profile = "oracle") })
+@Verify("verify-h2.xml")
+@Verify(value = "verify-hsql.xml", profile = "hsql")
+@Verify(value = { "verify-ora-1.xml", "verify-ora-2.xml" }, profile = "oracle")
 public class MyTest {
   @Test
   public void test() {

@@ -12,7 +12,8 @@ import org.testng.annotations.Listeners;
  */
 @ExtendWith(LightAir.class)
 @Listeners(LightAirNGListener.class)
-@Setup.List({@Setup("ignored-1.xml"), @Setup("ignored-2.xml")})
+@Setup("ignored-1.xml")
+@Setup("ignored-2.xml")
 public class MethodVsClassSetupListTest extends SetupTestBase {
 
 	/**
@@ -30,7 +31,8 @@ public class MethodVsClassSetupListTest extends SetupTestBase {
 	 */
 	@Test
 	@org.testng.annotations.Test
-	@Setup.List({@Setup("custom-setup-1.xml"), @Setup("custom-setup-2.xml")})
+	@Setup("custom-setup-1.xml")
+	@Setup("custom-setup-2.xml")
 	public void methodSetupList() {
 		verifyPersons("Jane", "Sue");
 	}

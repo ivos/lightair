@@ -2,7 +2,6 @@ package net.sf.lightair;
 
 import net.sf.lightair.annotation.Setup;
 import net.sf.lightair.annotation.Verify;
-import net.sf.lightair.internal.junit.util.Factory;
 import org.testng.IInvokedMethod;
 import org.testng.IInvokedMethodListener;
 import org.testng.ITestContext;
@@ -11,6 +10,8 @@ import org.testng.ITestResult;
 import org.testng.internal.ConstructorOrMethod;
 
 import java.lang.reflect.Method;
+
+import static net.sf.lightair.internal.junit.util.Factory.getFactory;
 
 /**
  * Light air TestNG listener.
@@ -29,8 +30,7 @@ import java.lang.reflect.Method;
 public class LightAirNGListener implements IInvokedMethodListener, ITestListener {
 
 	static {
-		LightAirApi.initialize(LightAirApi.getPropertiesFileName());
-		Runtime.getRuntime().addShutdownHook(new Thread(LightAirApi::shutdown));
+		LightAirApi.ensureInitializedWithShutdownOnExit();
 	}
 
 	/**
@@ -47,7 +47,7 @@ public class LightAirNGListener implements IInvokedMethodListener, ITestListener
 			Setup[] setups = getActiveSetupAnnotation(method);
 			if (null != setups) {
 				for (Setup set : setups) {
-					Factory.getInstance().getSetupExecutor().execute(set, method);
+					getFactory().getSetupExecutor().execute(set, method);
 				}
 			}
 		}
@@ -67,7 +67,7 @@ public class LightAirNGListener implements IInvokedMethodListener, ITestListener
 			Verify[] verifies = getActiveVerifyAnnotation(method);
 			if (null != verifies) {
 				for (Verify ver : verifies) {
-					Factory.getInstance().getVerifyExecutor().execute(ver, method);
+					getFactory().getVerifyExecutor().execute(ver, method);
 				}
 			}
 		}

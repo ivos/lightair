@@ -74,16 +74,14 @@ public class MyTest {
 ```
 
 **Specify multiple @Setup annotations**\
-Use `@Setup.List` annotation to define **multiple** `@Setup` **annotations**
-for the same test class or test method.
+Define **multiple** `@Setup` **annotations** for the same test class or test method.
 
 _Example:_
 
 ```java
-@Setup.List({
-  @Setup("setup-h2.xml"),
-  @Setup(value = "setup-hsql.xml", profile = "hsql"),
-  @Setup(value = { "setup-ora-1.xml", "setup-ora-2.xml" }, profile = "oracle") })
+@Setup("setup-h2.xml")
+@Setup(value = "setup-hsql.xml", profile = "hsql")
+@Setup(value = { "setup-ora-1.xml", "setup-ora-2.xml" }, profile = "oracle")
 public class MyTest {
   @Test
   public void test() {

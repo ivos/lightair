@@ -1,5 +1,6 @@
 package net.sf.lightair.internal.junit.util;
 
+import net.sf.lightair.internal.TestFileResolver;
 import net.sf.lightair.internal.junit.AbstractTestRule;
 import net.sf.lightair.internal.junit.AwaitExecutor;
 import net.sf.lightair.internal.junit.AwaitListTestRule;
@@ -16,48 +17,66 @@ import org.slf4j.LoggerFactory;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /**
- * Factory class.
+ * Factory class for JUnit test rules.
  */
 public class Factory {
 
 	private final Logger log = LoggerFactory.getLogger(Factory.class);
 
-	// single-instance classes and their getters
+	private TestFileResolver testFileResolver;
+	private DataSetResolver dataSetResolver;
+	private SetupExecutor setupExecutor;
+	private VerifyExecutor verifyExecutor;
+	private AwaitExecutor awaitExecutor;
 
-	private final SetupExecutor setupExecutor = new SetupExecutor();
-
-	public SetupExecutor getSetupExecutor() {
-		return setupExecutor;
+	private Factory() {
 	}
 
-	private final VerifyExecutor verifyExecutor = new VerifyExecutor();
+	private static Factory factory = null;
 
-	public VerifyExecutor getVerifyExecutor() {
-		return verifyExecutor;
+	public static Factory getFactory() {
+		if (factory == null) {
+			throw new IllegalStateException("Factory not initialized.");
+		}
+		return factory;
 	}
 
-	private final AwaitExecutor awaitExecutor = new AwaitExecutor();
-
-	public AwaitExecutor getAwaitExecutor() {
-		return awaitExecutor;
+	public static void initialize(Map<String, Map<String, String>> properties) {
+		Factory theFactory = new Factory();
+		theFactory.performInitialization(properties);
+		factory = theFactory;
 	}
 
-	private final DataSetResolver dataSetResolver = new DataSetResolver();
+	private void performInitialization(Map<String, Map<String, String>> properties) {
+		log.debug("Initializing factory.");
+		testFileResolver = new TestFileResolver(properties);
+		dataSetResolver = new DataSetResolver(testFileResolver);
+		setupExecutor = new SetupExecutor(dataSetResolver);
+		verifyExecutor = new VerifyExecutor(dataSetResolver);
+		awaitExecutor = new AwaitExecutor(dataSetResolver);
+	}
+
+	public TestFileResolver getTestFileResolver() {
+		return testFileResolver;
+	}
 
 	public DataSetResolver getDataSetResolver() {
 		return dataSetResolver;
 	}
 
-	/**
-	 * Initialize single-instance classes.
-	 */
-	public void init() {
-		log.debug("Initializing factory.");
-		setupExecutor.setDataSetResolver(dataSetResolver);
-		verifyExecutor.setDataSetResolver(dataSetResolver);
-		awaitExecutor.setDataSetResolver(dataSetResolver);
+	public SetupExecutor getSetupExecutor() {
+		return setupExecutor;
+	}
+
+	public VerifyExecutor getVerifyExecutor() {
+		return verifyExecutor;
+	}
+
+	public AwaitExecutor getAwaitExecutor() {
+		return awaitExecutor;
 	}
 
 	// getters for classes always newly instantiated
@@ -107,22 +126,5 @@ public class Factory {
 			getAwaitTestRule(testMethod),
 			getAwaitListTestRule(testMethod)
 		);
-	}
-
-	// access as singleton
-
-	private static final Factory instance = new Factory();
-
-	private Factory() {
-		init();
-	}
-
-	/**
-	 * Return singleton Factory instance.
-	 *
-	 * @return Factory instance
-	 */
-	public static Factory getInstance() {
-		return instance;
 	}
 }

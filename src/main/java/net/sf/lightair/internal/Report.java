@@ -31,7 +31,7 @@ public class Report implements Keywords {
 		}
 		String report = sb.toString();
 		if (!report.isEmpty()) {
-			report = "Differences found between the expected data set and actual database content." + report + "\n";
+			report = "Differences found between the expected dataset and actual database content." + report + "\n";
 		} else {
 			log.debug("No differences found.");
 		}

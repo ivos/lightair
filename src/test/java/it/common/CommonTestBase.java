@@ -1,7 +1,6 @@
 package it.common;
 
 import net.sf.lightair.LightAirApi;
-import net.sf.lightair.internal.junit.util.Factory;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.datasource.SingleConnectionDataSource;
@@ -25,6 +24,5 @@ public class CommonTestBase {
 			LocalDateTime.of(2009, 8, 28, 19, 49, 59, 987000000)
 				.atZone(ZoneId.systemDefault())
 		);
-		Factory.getInstance().init();
 	}
 }

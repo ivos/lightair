@@ -49,7 +49,7 @@ public class TimeDifferenceLimitFailureTest extends CommonTestBase {
 	}
 
 	public void testVerifyException(Throwable error) {
-		String msg = "Differences found between the expected data set and actual database content.\n" +
+		String msg = "Differences found between the expected dataset and actual database content.\n" +
 			"Found differences for table a:\n" +
 			"  Different row: {id=1, date1=2009-08-28, time1=19:49:59, timestamp1=2009-08-28T19:49:59.987}\n" +
 			"   Best matching differences: \n" +

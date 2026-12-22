@@ -10,10 +10,9 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(LightAir.class)
-@Setup.List({
-	@Setup("../../common/profiles-defaulth2.xml"),
-	@Setup(value = "../../common/profiles-hsqldb.xml", profile = "hsqldb"),
-	@Setup(value = {"../../common/profiles-custom1.xml", "../../common/profiles-custom2.xml"}, profile = "custom")})
+@Setup("../../common/profiles-defaulth2.xml")
+@Setup(value = "../../common/profiles-hsqldb.xml", profile = "hsqldb")
+@Setup(value = {"../../common/profiles-custom1.xml", "../../common/profiles-custom2.xml"}, profile = "custom")
 public class ProfilesTest extends ProfilesTestBase {
 
 	@Test
