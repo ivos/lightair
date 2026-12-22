@@ -31,20 +31,7 @@ public abstract class AbstractTestRule<T extends Annotation> {
 		Function<T, String> profile, Function<T, String[]> fileNames
 	) {
 		this.testMethod = testMethod;
-
-		T[] annotations = testMethod.getAnnotationsByType(annotationType);
-		if (0 == annotations.length) {
-			annotations = testMethod.getDeclaringClass().getAnnotationsByType(annotationType);
-		}
-
-		Map<String, List<String>> map = new LinkedHashMap<>();
-		for (T annotation : annotations) {
-			Collections.addAll(
-				map.computeIfAbsent(profile.apply(annotation), key -> new ArrayList<>()),
-				fileNames.apply(annotation)
-			);
-		}
-		this.fileNamesByProfile = Collections.unmodifiableMap(map);
+		this.fileNamesByProfile = toFileNamesByProfile(testMethod, annotationType, profile, fileNames);
 	}
 
 	/**
@@ -76,5 +63,23 @@ public abstract class AbstractTestRule<T extends Annotation> {
 	 */
 	public Map<String, List<String>> getFileNamesByProfile() {
 		return fileNamesByProfile;
+	}
+
+	public static <T extends Annotation> Map<String, List<String>> toFileNamesByProfile(Method testMethod,
+		Class<T> annotationType, Function<T, String> profile, Function<T, String[]> fileNames
+	) {
+		T[] annotations = testMethod.getAnnotationsByType(annotationType);
+		if (0 == annotations.length) {
+			annotations = testMethod.getDeclaringClass().getAnnotationsByType(annotationType);
+		}
+
+		Map<String, List<String>> map = new LinkedHashMap<>();
+		for (T annotation : annotations) {
+			Collections.addAll(
+				map.computeIfAbsent(profile.apply(annotation), key -> new ArrayList<>()),
+				fileNames.apply(annotation)
+			);
+		}
+		return Collections.unmodifiableMap(map);
 	}
 }
