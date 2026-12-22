@@ -72,11 +72,7 @@ public class LightAirApi implements Keywords {
 	 * @return file name
 	 */
 	public static String getPropertiesFileName() {
-		String fileName = System.getProperty(ENV_PROPERTIES_PROPERTY_NAME);
-		if (null == fileName) {
-			fileName = DEFAULT_PROPERTIES_FILE_NAME;
-		}
-		return fileName;
+		return System.getProperty(ENV_PROPERTIES_PROPERTY_NAME, DEFAULT_PROPERTIES_FILE_NAME);
 	}
 
 	/**
@@ -98,14 +94,6 @@ public class LightAirApi implements Keywords {
 	 */
 	public static void initialize() {
 		initialize(getPropertiesFileName());
-	}
-
-	/**
-	 * Initialize Light Air using the default properties file name, ensuring clean shutdown on JVM exit.
-	 */
-	public static void initializeWithShutdownOnExit() {
-		initialize(getPropertiesFileName());
-		Runtime.getRuntime().addShutdownHook(new Thread(LightAirApi::shutdown));
 	}
 
 	/**
@@ -147,6 +135,22 @@ public class LightAirApi implements Keywords {
 		if (state().isPresent()) {
 			shutdown();
 		}
+	}
+
+	/**
+	 * Ensure a clean shutdown on JVM exit.
+	 */
+	public static void ensureShutdownOnExit() {
+		Runtime.getRuntime().addShutdownHook(new Thread(LightAirApi::ensureShutdown));
+	}
+
+	/**
+	 * Initialize Light Air if it is not initialized already using the default properties file name,
+	 * ensuring clean shutdown on JVM exit.
+	 */
+	public static void ensureInitializedWithShutdownOnExit() {
+		ensureInitialized(getPropertiesFileName());
+		ensureShutdownOnExit();
 	}
 
 	/**

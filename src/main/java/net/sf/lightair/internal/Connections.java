@@ -28,9 +28,7 @@ public class Connections implements Keywords {
 	}
 
 	public static void close(Map<String, Connection> connections) {
-		if (null != connections) {
-			connections.forEach(Connections::closeConnection);
-		}
+		connections.forEach(Connections::closeConnection);
 	}
 
 	private static Connection openConnection(String profile, Map<String, String> profileProperties) {

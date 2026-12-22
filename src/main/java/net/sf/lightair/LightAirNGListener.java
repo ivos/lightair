@@ -30,7 +30,7 @@ import static net.sf.lightair.internal.junit.util.Factory.getFactory;
 public class LightAirNGListener implements IInvokedMethodListener, ITestListener {
 
 	static {
-		LightAirApi.initializeWithShutdownOnExit();
+		LightAirApi.ensureInitializedWithShutdownOnExit();
 	}
 
 	/**

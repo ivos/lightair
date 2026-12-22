@@ -34,7 +34,7 @@ import static net.sf.lightair.internal.junit.util.Factory.getFactory;
 public class LightAir implements InvocationInterceptor, Keywords {
 
 	static {
-		LightAirApi.initializeWithShutdownOnExit();
+		LightAirApi.ensureInitializedWithShutdownOnExit();
 	}
 
 	@Override
