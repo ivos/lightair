@@ -52,7 +52,7 @@ public class TestFileResolverTest implements Keywords {
 			r.resolve(testClass, "nonexistent");
 			fail("Should throw");
 		} catch (RuntimeException e) {
-			assertEquals("Data set not found [nonexistent].", e.getMessage());
+			assertEquals("Dataset not found [nonexistent].", e.getMessage());
 		}
 	}
 }

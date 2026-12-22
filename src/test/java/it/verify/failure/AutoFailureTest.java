@@ -37,7 +37,7 @@ public class AutoFailureTest extends CommonTestBase {
 	}
 
 	public void testVerifyException(Throwable error) {
-		String msg = "Differences found between the expected data set and actual database content.\n" +
+		String msg = "Differences found between the expected dataset and actual database content.\n" +
 			"Found differences for table a:\n" +
 			"  Different row: {id=1042184902, a1=a1 1042127302, a2=a2 1042103102, a3=a3 1042136602}\n" +
 			"   Best matching differences: \n" +

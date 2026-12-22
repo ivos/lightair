@@ -39,7 +39,7 @@ public class DurationFailureTest extends CommonTestBase {
 	}
 
 	public void testVerifyException(Throwable error) {
-		String msg = "Differences found between the expected data set and actual database content.\n" +
+		String msg = "Differences found between the expected dataset and actual database content.\n" +
 			"Found differences for table a:\n" +
 			"  Different row: {id=1, date1=2007-05-24, time1=21:53:03, timestamp1=2007-05-24T14:43:52.987}\n" +
 			"   Best matching differences: \n" +

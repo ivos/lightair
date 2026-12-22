@@ -38,7 +38,7 @@ public class ValueFailureTest extends CommonTestBase {
 	}
 
 	public void testVerifyException(Throwable error) {
-		String msg = "Differences found between the expected data set and actual database content.\n" +
+		String msg = "Differences found between the expected dataset and actual database content.\n" +
 			"Found differences for table a:\n" +
 			"  Different row: {id=1, a1=11, a2=abc, a3=13}\n" +
 			"   Best matching differences: \n" +

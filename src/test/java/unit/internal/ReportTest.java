@@ -141,7 +141,7 @@ public class ReportTest implements Keywords {
 
 		String report = Report.report(differences);
 
-		String expected = "Differences found between the expected data set and actual database content.\n" +
+		String expected = "Differences found between the expected dataset and actual database content.\n" +
 			"Found differences for table [p1]/t11:\n" +
 			"  Missing row: {mis111a=mis111av, mis111b=mis111bv, mis111c=mis111cv}\n" +
 			"  Missing row: {mis112a=mis112av, mis112b=mis112bv, mis112c=mis112cv}\n" +
@@ -225,7 +225,7 @@ public class ReportTest implements Keywords {
 
 		String report = Report.report(differences);
 
-		String expected = "Differences found between the expected data set and actual database content.\n" +
+		String expected = "Differences found between the expected dataset and actual database content.\n" +
 			"Found differences for table [p1]/t11:\n" +
 			"  Missing row: {null=null, boolean=true, byte=123, short=12345, integer=1234567890, long=12345678901, "
 			+ "float=123.45, double=123.4567, bigdecimal=123456.789, date=2015-12-31, time=12:34:56, "

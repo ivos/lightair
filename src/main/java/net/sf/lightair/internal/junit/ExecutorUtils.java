@@ -27,7 +27,7 @@ public class ExecutorUtils {
 					return new File(url.toURI()).getPath();
 				} catch (URISyntaxException e) {
 					String datasetName = fileNames.length == 0 ? "<default>" : Arrays.toString(fileNames);
-					throw new RuntimeException("Data set not found: " + datasetName + ".", e);
+					throw new RuntimeException("Dataset not found: " + datasetName + ".", e);
 				}
 			})
 			.collect(Collectors.toList());

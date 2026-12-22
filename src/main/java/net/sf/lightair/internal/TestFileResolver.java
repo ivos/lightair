@@ -35,7 +35,7 @@ public class TestFileResolver implements Keywords {
 	 */
 	public URL resolve(Class<?> testClass, String fileName) {
 		return resolveIfExists(testClass, fileName)
-			.orElseThrow(() -> new RuntimeException("Data set not found [" + fileName + "]."));
+			.orElseThrow(() -> new RuntimeException("Dataset not found [" + fileName + "]."));
 	}
 
 	/**

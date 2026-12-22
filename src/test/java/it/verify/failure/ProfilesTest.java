@@ -22,7 +22,7 @@ public class ProfilesTest extends ProfilesTestBase {
 	}
 
 	public void profilesVerifyException(Throwable error) {
-		String msg = "Differences found between the expected data set and actual database content.\n" +
+		String msg = "Differences found between the expected dataset and actual database content.\n" +
 			"Found differences for table [custom]/customperson:\n" +
 			"  Different row: {customname=Hank}\n" +
 			"   Best matching differences: \n" +
