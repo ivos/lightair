@@ -18,6 +18,6 @@ public class CustomSetupTest extends SetupTestBase {
 	@Test
 	@org.testng.annotations.Test
 	public void classNameXml() {
-		verifyPersons("Joe", "Jane", "Sue", "Jake");
+		verifyPersons("c1a", "c2a", "c2b", "c3a");
 	}
 }

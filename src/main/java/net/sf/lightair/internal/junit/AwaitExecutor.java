@@ -1,7 +1,6 @@
 package net.sf.lightair.internal.junit;
 
 import net.sf.lightair.LightAirApi;
-import net.sf.lightair.annotation.Await;
 import net.sf.lightair.internal.junit.util.DataSetResolver;
 import org.apache.commons.lang3.time.StopWatch;
 import org.slf4j.Logger;
@@ -21,9 +20,7 @@ public class AwaitExecutor {
 		this.dataSetResolver = dataSetResolver;
 	}
 
-	public void execute(Await await, Method testMethod) {
-		String[] fileNames = await.value();
-		String profile = await.profile();
+	public void execute(Method testMethod, String profile, List<String> fileNames) {
 		log.info(
 			"Awaiting verification of the database for test method {} and profile [{}] with configured file names {}.",
 			testMethod, profile, fileNames);

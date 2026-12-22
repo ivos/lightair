@@ -8,12 +8,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.testng.annotations.Listeners;
 
 /**
- * Method annotation overrides Setup annotation on class.
+ * Method annotation overrides Setup.List annotation on class.
  */
 @ExtendWith(LightAir.class)
 @Listeners(LightAirNGListener.class)
-@Setup("ignored-1.xml")
-@Setup("ignored-2.xml")
+@Setup.List({
+	@Setup("ignored-1.xml"),
+	@Setup("ignored-2.xml")
+})
 public class MethodVsClassSetupListTest extends SetupTestBase {
 
 	/**
@@ -23,7 +25,7 @@ public class MethodVsClassSetupListTest extends SetupTestBase {
 	@org.testng.annotations.Test
 	@Setup({"custom-setup-1.xml", "custom-setup-2.xml"})
 	public void methodSetup() {
-		verifyPersons("Joe", "Jane", "Sue");
+		verifyPersons("c1a", "c2a", "c2b");
 	}
 
 	/**
@@ -31,9 +33,22 @@ public class MethodVsClassSetupListTest extends SetupTestBase {
 	 */
 	@Test
 	@org.testng.annotations.Test
-	@Setup("custom-setup-1.xml")
-	@Setup("custom-setup-2.xml")
+	@Setup.List({
+		@Setup("custom-setup-2.xml"),
+		@Setup("custom-setup-3.xml")
+	})
 	public void methodSetupList() {
-		verifyPersons("Jane", "Sue");
+		verifyPersons("c2a", "c2b", "c3a");
+	}
+
+	/**
+	 * Method with multiple Setup annotations.
+	 */
+	@Test
+	@org.testng.annotations.Test
+	@Setup("custom-setup-2.xml")
+	@Setup("custom-setup-3.xml")
+	public void methodSetupMultiple() {
+		verifyPersons("c2a", "c2b", "c3a");
 	}
 }

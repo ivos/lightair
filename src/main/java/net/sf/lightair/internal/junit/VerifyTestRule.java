@@ -3,6 +3,7 @@ package net.sf.lightair.internal.junit;
 import net.sf.lightair.annotation.Verify;
 
 import java.lang.reflect.Method;
+import java.util.List;
 
 /**
  * Test rule helper to verify the database after test method execution.
@@ -15,7 +16,7 @@ public class VerifyTestRule extends AbstractTestRule<Verify> {
 	 * @param testMethod Method on which the test rule is being applied
 	 */
 	public VerifyTestRule(Method testMethod) {
-		super(testMethod, Verify.class, Verify.List.class);
+		super(testMethod, Verify.class, Verify::profile, Verify::value);
 	}
 
 	/**
@@ -23,8 +24,9 @@ public class VerifyTestRule extends AbstractTestRule<Verify> {
 	 */
 	@Override
 	public void after() {
-		if (null != getAnnotation()) {
-			verifyExecutor.execute(getAnnotation(), getTestMethod());
+		for (String profile : getFileNamesByProfile().keySet()) {
+			List<String> fileNames = getFileNamesByProfile().get(profile);
+			verifyExecutor.execute(getTestMethod(), profile, fileNames);
 		}
 	}
 

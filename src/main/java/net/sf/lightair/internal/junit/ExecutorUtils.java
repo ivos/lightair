@@ -8,7 +8,6 @@ import java.io.File;
 import java.lang.reflect.Method;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,7 +16,7 @@ import java.util.stream.Collectors;
 public class ExecutorUtils {
 
 	public static Map<String, List<String>> getApiFileNames(
-		DataSetResolver dataSetResolver, String profile, Method testMethod, String[] fileNames, String suffix
+		DataSetResolver dataSetResolver, String profile, Method testMethod, List<String> fileNames, String suffix
 	) {
 		Map<String, List<String>> apiFileNames = new LinkedHashMap<>();
 		List<URL> urls = dataSetResolver.resolve(profile, testMethod, suffix, fileNames);
@@ -26,7 +25,7 @@ public class ExecutorUtils {
 				try {
 					return new File(url.toURI()).getPath();
 				} catch (URISyntaxException e) {
-					String datasetName = fileNames.length == 0 ? "<default>" : Arrays.toString(fileNames);
+					String datasetName = fileNames.isEmpty() ? "<default>" : String.valueOf(fileNames);
 					throw new RuntimeException("Dataset not found: " + datasetName + ".", e);
 				}
 			})

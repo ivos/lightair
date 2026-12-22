@@ -10,7 +10,10 @@ import org.testng.ITestResult;
 import org.testng.internal.ConstructorOrMethod;
 
 import java.lang.reflect.Method;
+import java.util.List;
+import java.util.Map;
 
+import static net.sf.lightair.internal.junit.AbstractTestRule.toFileNamesByProfile;
 import static net.sf.lightair.internal.junit.util.Factory.getFactory;
 
 /**
@@ -44,11 +47,11 @@ public class LightAirNGListener implements IInvokedMethodListener, ITestListener
 		ConstructorOrMethod constructorOrMethod = iInvokedMethod.getTestMethod().getConstructorOrMethod();
 		Method method = constructorOrMethod.getMethod();
 		if (method != null) {
-			Setup[] setups = getActiveSetupAnnotation(method);
-			if (null != setups) {
-				for (Setup set : setups) {
-					getFactory().getSetupExecutor().execute(set, method);
-				}
+			Map<String, List<String>> fileNamesByProfile = toFileNamesByProfile(method, Setup.class, Setup::profile,
+				Setup::value);
+			for (String profile : fileNamesByProfile.keySet()) {
+				List<String> fileNames = fileNamesByProfile.get(profile);
+				getFactory().getSetupExecutor().execute(method, profile, fileNames);
 			}
 		}
 	}
@@ -64,63 +67,13 @@ public class LightAirNGListener implements IInvokedMethodListener, ITestListener
 		ConstructorOrMethod constructorOrMethod = iInvokedMethod.getTestMethod().getConstructorOrMethod();
 		Method method = constructorOrMethod.getMethod();
 		if (method != null) {
-			Verify[] verifies = getActiveVerifyAnnotation(method);
-			if (null != verifies) {
-				for (Verify ver : verifies) {
-					getFactory().getVerifyExecutor().execute(ver, method);
-				}
+			Map<String, List<String>> fileNamesByProfile = toFileNamesByProfile(method, Verify.class, Verify::profile,
+				Verify::value);
+			for (String profile : fileNamesByProfile.keySet()) {
+				List<String> fileNames = fileNamesByProfile.get(profile);
+				getFactory().getVerifyExecutor().execute(method, profile, fileNames);
 			}
 		}
-	}
-
-	/**
-	 * Get Setup for executing before a given method. If no @Setup or @Setup.List is present on the method, class
-	 * annotations are used.
-	 */
-	private Setup[] getActiveSetupAnnotation(Method method) {
-		Setup methodSetupAnnotation = method.getAnnotation(Setup.class);
-		Setup.List methodListAnnotation = method.getAnnotation(Setup.List.class);
-		Setup[] setups = null;
-		if (null != methodSetupAnnotation) {
-			setups = new Setup[]{methodSetupAnnotation};
-		} else if (null != methodListAnnotation) {
-			setups = methodListAnnotation.value();
-		}
-		if (null == setups) {
-			Setup classSetupAnnotation = method.getDeclaringClass().getAnnotation(Setup.class);
-			Setup.List classListAnnotation = method.getDeclaringClass().getAnnotation(Setup.List.class);
-			if (null != classSetupAnnotation) {
-				setups = new Setup[]{classSetupAnnotation};
-			} else if (null != classListAnnotation) {
-				setups = classListAnnotation.value();
-			}
-		}
-		return setups;
-	}
-
-	/**
-	 * Get Setup for executing before a given method. If no @Verify or @Verify.List is present on the method, class
-	 * annotations are used.
-	 */
-	private Verify[] getActiveVerifyAnnotation(Method method) {
-		Verify methodVerifyAnnotation = method.getAnnotation(Verify.class);
-		Verify.List methodListAnnotation = method.getAnnotation(Verify.List.class);
-		Verify[] verifies = null;
-		if (null != methodVerifyAnnotation) {
-			verifies = new Verify[]{methodVerifyAnnotation};
-		} else if (null != methodListAnnotation) {
-			verifies = methodListAnnotation.value();
-		}
-		if (null == verifies) {
-			Verify classVerifyAnnotation = method.getDeclaringClass().getAnnotation(Verify.class);
-			Verify.List classListAnnotation = method.getDeclaringClass().getAnnotation(Verify.List.class);
-			if (null != classVerifyAnnotation) {
-				verifies = new Verify[]{classVerifyAnnotation};
-			} else if (null != classListAnnotation) {
-				verifies = classListAnnotation.value();
-			}
-		}
-		return verifies;
 	}
 
 	// ITestListener's methods

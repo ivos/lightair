@@ -1,7 +1,6 @@
 package net.sf.lightair.internal.junit;
 
 import net.sf.lightair.LightAirApi;
-import net.sf.lightair.annotation.Setup;
 import net.sf.lightair.internal.junit.util.DataSetResolver;
 import org.apache.commons.lang3.time.StopWatch;
 import org.slf4j.Logger;
@@ -21,9 +20,7 @@ public class SetupExecutor {
 		this.dataSetResolver = dataSetResolver;
 	}
 
-	public void execute(Setup setup, Method testMethod) {
-		String[] fileNames = setup.value();
-		String profile = setup.profile();
+	public void execute(Method testMethod, String profile, List<String> fileNames) {
 		log.info("Setting up database for test method {} and profile [{}] with configured file names {}.",
 			testMethod, profile, fileNames);
 		StopWatch stopWatch = ExecutorUtils.startStopWatch(log);
