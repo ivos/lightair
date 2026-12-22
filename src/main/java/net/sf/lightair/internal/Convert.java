@@ -154,7 +154,7 @@ public class Convert implements Keywords {
 				value = Auto.generate(index, profile, tableName, columnName, rowId,
 					dataType, columnLength, decimalDigits);
 				if (autoValues.contains(value)) {
-					throw new IllegalStateException("Duplicate auto value [" + value + "] in "
+					throw new AssertionError("Duplicate auto value [" + value + "] in "
 						+ Index.formatColumnKey(profile, tableName, columnName) + ".");
 				}
 				if (!BOOLEAN.equals(dataType)) {

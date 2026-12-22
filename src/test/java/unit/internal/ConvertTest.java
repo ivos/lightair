@@ -625,7 +625,7 @@ public class ConvertTest implements Keywords {
 		try {
 			Convert.convert(clock, structures, index, datasets);
 			fail("Should throw.");
-		} catch (IllegalStateException e) {
+		} catch (AssertionError e) {
 			assertEquals("Duplicate auto value [1] in [p1]/t1.t1s.", e.getMessage());
 		}
 	}
@@ -657,7 +657,7 @@ public class ConvertTest implements Keywords {
 		try {
 			Convert.convert(clock, structures, index, datasets);
 			fail("Should throw.");
-		} catch (IllegalStateException e) {
+		} catch (AssertionError e) {
 			assertEquals("Duplicate auto value [1] in [p1]/t2.t2s.", e.getMessage());
 		}
 	}
@@ -696,7 +696,7 @@ public class ConvertTest implements Keywords {
 		try {
 			Convert.convert(clock, structures, index, datasets);
 			fail("Should throw.");
-		} catch (IllegalStateException e) {
+		} catch (AssertionError e) {
 			assertEquals("Duplicate auto value [1] in [p2]/t1.t1s.", e.getMessage());
 		}
 	}
