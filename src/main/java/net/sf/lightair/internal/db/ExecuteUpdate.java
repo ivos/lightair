@@ -92,49 +92,49 @@ public class ExecuteUpdate implements Keywords {
 				statement.setDouble(index, (double) value);
 				return;
 			case BIGDECIMAL:
-				assert value instanceof BigDecimal;
+				assertValueType(value, BigDecimal.class);
 				statement.setBigDecimal(index, (BigDecimal) value);
 				return;
 			case DATE:
-				assert value instanceof Date;
+				assertValueType(value, Date.class);
 				statement.setDate(index, (Date) value);
 				return;
 			case TIME:
-				assert value instanceof Time;
+				assertValueType(value, Time.class);
 				statement.setTime(index, (Time) value);
 				return;
 			case TIMESTAMP:
-				assert value instanceof Timestamp;
+				assertValueType(value, Timestamp.class);
 				statement.setTimestamp(index, (Timestamp) value);
 				return;
 			case STRING:
 			case FIXED_STRING:
-				assert value instanceof String;
+				assertValueType(value, String.class);
 				statement.setString(index, (String) value);
 				return;
 			case NSTRING:
 			case FIXED_NSTRING:
-				assert value instanceof String;
+				assertValueType(value, String.class);
 				statement.setNString(index, (String) value);
 				return;
 			case BYTES:
-				assert value instanceof byte[];
+				assertValueType(value, byte[].class);
 				statement.setBytes(index, (byte[]) value);
 				return;
 			case CLOB:
-				assert value instanceof String;
+				assertValueType(value, String.class);
 				statement.setClob(index, new StringReader((String) value));
 				return;
 			case NCLOB:
-				assert value instanceof String;
+				assertValueType(value, String.class);
 				statement.setNClob(index, new StringReader((String) value));
 				return;
 			case BLOB:
-				assert value instanceof byte[];
+				assertValueType(value, byte[].class);
 				statement.setBlob(index, new ByteArrayInputStream((byte[]) value));
 				return;
 			case UUID:
-				assert value instanceof String;
+				assertValueType(value, String.class);
 				statement.setObject(index, java.util.UUID.fromString((String) value));
 				return;
 			case JSON:
@@ -142,21 +142,28 @@ public class ExecuteUpdate implements Keywords {
 				statement.setObject(index, value, Types.OTHER);
 				return;
 			case ARRAY_STRING:
-				assert value instanceof Object[];
+				assertValueType(value, Object[].class);
 				statement.setArray(index, connection.createArrayOf("VARCHAR", (Object[]) value));
 				return;
 			case ARRAY_INTEGER:
-				assert value instanceof Object[];
+				assertValueType(value, Object[].class);
 				statement.setArray(index, connection.createArrayOf("INTEGER", (Object[]) value));
 				return;
 			case ARRAY_LONG:
-				assert value instanceof Object[];
+				assertValueType(value, Object[].class);
 				statement.setArray(index, connection.createArrayOf("BIGINT", (Object[]) value));
 				return;
 		}
 		log.error("Unknown type {}, trying to set it as STRING. Parameter index {} with value {}.", type, index,
 			value);
-		assert value instanceof String;
+		assertValueType(value, String.class);
 		statement.setString(index, (String) value);
+	}
+
+	private static void assertValueType(Object value, Class<?> expectedType) {
+		if (!expectedType.isAssignableFrom(value.getClass())) {
+			throw new RuntimeException(
+				"Invalid value type, expected %s but was %s.".formatted(expectedType, value.getClass()));
+		}
 	}
 }
