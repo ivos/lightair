@@ -24,14 +24,14 @@ public abstract class AbstractTestRule<T extends Annotation> {
 	 *
 	 * @param testMethod     Java reflection method on which the test rule is being applied
 	 * @param annotationType Type of annotation that configures the test rule
-	 * @param profile        Reads the profile name from an annotation
-	 * @param fileNames      Reads the file names from an annotation
+	 * @param toProfile      Reads the profile name from an annotation
+	 * @param toFileNames    Reads the file names from an annotation
 	 */
 	public AbstractTestRule(Method testMethod, Class<T> annotationType,
-		Function<T, String> profile, Function<T, String[]> fileNames
+		Function<T, String> toProfile, Function<T, String[]> toFileNames
 	) {
 		this.testMethod = testMethod;
-		this.fileNamesByProfile = toFileNamesByProfile(testMethod, annotationType, profile, fileNames);
+		this.fileNamesByProfile = toFileNamesByProfile(testMethod, annotationType, toProfile, toFileNames);
 	}
 
 	/**
@@ -66,7 +66,7 @@ public abstract class AbstractTestRule<T extends Annotation> {
 	}
 
 	public static <T extends Annotation> Map<String, List<String>> toFileNamesByProfile(Method testMethod,
-		Class<T> annotationType, Function<T, String> profile, Function<T, String[]> fileNames
+		Class<T> annotationType, Function<T, String> toProfile, Function<T, String[]> toFileNames
 	) {
 		T[] annotations = testMethod.getAnnotationsByType(annotationType);
 		if (0 == annotations.length) {
@@ -75,9 +75,10 @@ public abstract class AbstractTestRule<T extends Annotation> {
 
 		Map<String, List<String>> map = new LinkedHashMap<>();
 		for (T annotation : annotations) {
+			String[] fileNames = toFileNames.apply(annotation);
 			Collections.addAll(
-				map.computeIfAbsent(profile.apply(annotation), key -> new ArrayList<>()),
-				fileNames.apply(annotation)
+				map.computeIfAbsent(toProfile.apply(annotation), key -> new ArrayList<>()),
+				fileNames.length == 0 ? new String[]{null} : fileNames
 			);
 		}
 		return Collections.unmodifiableMap(map);

@@ -32,15 +32,10 @@ public class DataSetResolver implements Keywords {
 			testMethod, suffix, fileNames);
 		try {
 			List<URL> resources = new ArrayList<>();
-			if (fileNames.isEmpty()) {
-				fileNames = addDefaultFile(testMethod, suffix, resources);
-			} else {
-				addExplicitFiles(testMethod.getDeclaringClass(), fileNames, resources);
-			}
+			addFiles(testMethod, suffix, fileNames, resources);
 			return resources;
 		} catch (RuntimeException e) {
-			String datasetName = fileNames.isEmpty() ? "<default>" : String.valueOf(fileNames);
-			throw new RuntimeException("Dataset not found: " + datasetName + ".", e);
+			throw new RuntimeException("Dataset not found: " + fileNames + ".", e);
 		}
 	}
 
@@ -90,9 +85,8 @@ public class DataSetResolver implements Keywords {
 	 * @param testMethod Test method
 	 * @param suffix     File name suffix
 	 * @param resources  Default file is added to this list
-	 * @return Default dataset file name as a 1-sized array
 	 */
-	private List<String> addDefaultFile(Method testMethod, String suffix, List<URL> resources) {
+	private void addDefaultFile(Method testMethod, String suffix, List<URL> resources) {
 		Class<?> testClass = testMethod.getDeclaringClass();
 		String dataSetName = getDefaultClassMethodFileName(testMethod, testClass, suffix);
 		Optional<URL> url = testFileResolver.resolveIfExists(testClass, dataSetName);
@@ -105,20 +99,24 @@ public class DataSetResolver implements Keywords {
 			}
 		}
 		resources.add(url.get());
-		return List.of(dataSetName);
 	}
 
 	/**
 	 * Add resolved explicit files to the list of files.
 	 *
-	 * @param testClass Test class
-	 * @param fileNames Names of explicit files
-	 * @param files     Resolved explicit files are added to this list
+	 * @param testMethod Test method
+	 * @param suffix     File name suffix
+	 * @param fileNames  Names of explicit files
+	 * @param resources  Resolved explicit files are added to this list
 	 */
-	private void addExplicitFiles(Class<?> testClass, List<String> fileNames, List<URL> files) {
+	private void addFiles(Method testMethod, String suffix, List<String> fileNames, List<URL> resources) {
 		for (String fileName : fileNames) {
-			URL resource = testFileResolver.resolve(testClass, fileName);
-			files.add(resource);
+			if (fileName == null) {
+				addDefaultFile(testMethod, suffix, resources);
+			} else {
+				URL resource = testFileResolver.resolve(testMethod.getDeclaringClass(), fileName);
+				resources.add(resource);
+			}
 		}
 	}
 }
