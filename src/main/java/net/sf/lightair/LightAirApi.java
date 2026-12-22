@@ -14,6 +14,7 @@ import net.sf.lightair.internal.db.ExecuteQuery;
 import net.sf.lightair.internal.db.ExecuteUpdate;
 import net.sf.lightair.internal.db.Insert;
 import net.sf.lightair.internal.db.Select;
+import net.sf.lightair.internal.junit.util.Factory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -87,6 +88,7 @@ public class LightAirApi implements Keywords {
 	 */
 	public static void initialize(String propertiesFileName) {
 		State.initialize(propertiesFileName);
+		Factory.initialize();
 	}
 
 	/**
@@ -122,6 +124,7 @@ public class LightAirApi implements Keywords {
 	 */
 	public static void reInitialize() {
 		State.reInitialize();
+		Factory.initialize();
 	}
 
 	/**

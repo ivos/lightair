@@ -18,46 +18,57 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Factory class.
+ * Factory class for JUnit test rules.
  */
 public class Factory {
 
 	private final Logger log = LoggerFactory.getLogger(Factory.class);
 
-	// single-instance classes and their getters
+	private DataSetResolver dataSetResolver;
+	private SetupExecutor setupExecutor;
+	private VerifyExecutor verifyExecutor;
+	private AwaitExecutor awaitExecutor;
 
-	private final SetupExecutor setupExecutor = new SetupExecutor();
-
-	public SetupExecutor getSetupExecutor() {
-		return setupExecutor;
+	private Factory() {
 	}
 
-	private final VerifyExecutor verifyExecutor = new VerifyExecutor();
+	private static Factory factory = null;
 
-	public VerifyExecutor getVerifyExecutor() {
-		return verifyExecutor;
+	public static Factory getFactory() {
+		if (factory == null) {
+			throw new IllegalStateException("Factory not initialized.");
+		}
+		return factory;
 	}
 
-	private final AwaitExecutor awaitExecutor = new AwaitExecutor();
-
-	public AwaitExecutor getAwaitExecutor() {
-		return awaitExecutor;
+	public static void initialize() {
+		Factory theFactory = new Factory();
+		theFactory.performInitialization();
+		factory = theFactory;
 	}
 
-	private final DataSetResolver dataSetResolver = new DataSetResolver();
+	private void performInitialization() {
+		log.debug("Initializing factory.");
+		dataSetResolver = new DataSetResolver();
+		setupExecutor = new SetupExecutor(dataSetResolver);
+		verifyExecutor = new VerifyExecutor(dataSetResolver);
+		awaitExecutor = new AwaitExecutor(dataSetResolver);
+	}
 
 	public DataSetResolver getDataSetResolver() {
 		return dataSetResolver;
 	}
 
-	/**
-	 * Initialize single-instance classes.
-	 */
-	public void init() {
-		log.debug("Initializing factory.");
-		setupExecutor.setDataSetResolver(dataSetResolver);
-		verifyExecutor.setDataSetResolver(dataSetResolver);
-		awaitExecutor.setDataSetResolver(dataSetResolver);
+	public SetupExecutor getSetupExecutor() {
+		return setupExecutor;
+	}
+
+	public VerifyExecutor getVerifyExecutor() {
+		return verifyExecutor;
+	}
+
+	public AwaitExecutor getAwaitExecutor() {
+		return awaitExecutor;
 	}
 
 	// getters for classes always newly instantiated
@@ -107,22 +118,5 @@ public class Factory {
 			getAwaitTestRule(testMethod),
 			getAwaitListTestRule(testMethod)
 		);
-	}
-
-	// access as singleton
-
-	private static final Factory instance = new Factory();
-
-	private Factory() {
-		init();
-	}
-
-	/**
-	 * Return singleton Factory instance.
-	 *
-	 * @return Factory instance
-	 */
-	public static Factory getInstance() {
-		return instance;
 	}
 }

@@ -23,7 +23,7 @@ public class DataTypesTestBase {
 
 	@BeforeAll
 	public static void initDataTypesTestBase() {
-		Factory.getInstance().init();
+		Factory.initialize();
 	}
 
 	@AfterAll

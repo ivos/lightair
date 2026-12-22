@@ -4,7 +4,6 @@ import net.sf.lightair.annotation.Setup;
 import net.sf.lightair.annotation.Verify;
 import net.sf.lightair.internal.Keywords;
 import net.sf.lightair.internal.junit.AbstractTestRule;
-import net.sf.lightair.internal.junit.util.Factory;
 import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.extension.ExtensionContext;
 import org.junit.jupiter.api.extension.InvocationInterceptor;
@@ -12,6 +11,8 @@ import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
 
 import java.lang.reflect.Method;
 import java.util.List;
+
+import static net.sf.lightair.internal.junit.util.Factory.getFactory;
 
 /**
  * Light Air JUnit Jupiter Extension.
@@ -43,7 +44,7 @@ public class LightAir implements InvocationInterceptor, Keywords {
 		@NonNull ExtensionContext extensionContext
 	) throws Throwable {
 		Method method = invocationContext.getExecutable();
-		List<AbstractTestRule<?>> testRules = Factory.getInstance().getAllTestRules(method);
+		List<AbstractTestRule<?>> testRules = getFactory().getAllTestRules(method);
 
 		try {
 			testRules.forEach(AbstractTestRule::before);

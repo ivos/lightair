@@ -20,7 +20,7 @@ public class Properties implements Keywords {
 
 	public static final String PROFILE_PREFIX = "profile.";
 
-	public static final Map<String, String> envOverrides = new LinkedHashMap<String, String>() {{
+	public static final Map<String, String> envOverrides = new LinkedHashMap<>() {{
 		put(ENV_DATABASE_DRIVER_CLASS_NAME, DATABASE_DRIVER_CLASS_NAME);
 		put(ENV_DATABASE_CONNECTION_URL, DATABASE_CONNECTION_URL);
 		put(ENV_DATABASE_USER_NAME, DATABASE_USER_NAME);

@@ -15,6 +15,12 @@ public class VerifyExecutor {
 
 	private final Logger log = LoggerFactory.getLogger(VerifyExecutor.class);
 
+	private final DataSetResolver dataSetResolver;
+
+	public VerifyExecutor(DataSetResolver dataSetResolver) {
+		this.dataSetResolver = dataSetResolver;
+	}
+
 	public void execute(Verify verify, Method testMethod) {
 		String[] fileNames = verify.value();
 		String profile = verify.profile();
@@ -30,18 +36,5 @@ public class VerifyExecutor {
 			stopWatch.stop();
 			log.debug("Database verified in {} ms.", stopWatch.getTime());
 		}
-	}
-
-	// beans and their setters:
-
-	private DataSetResolver dataSetResolver;
-
-	/**
-	 * Set dataset resolver
-	 *
-	 * @param dataSetResolver resolver
-	 */
-	public void setDataSetResolver(DataSetResolver dataSetResolver) {
-		this.dataSetResolver = dataSetResolver;
 	}
 }

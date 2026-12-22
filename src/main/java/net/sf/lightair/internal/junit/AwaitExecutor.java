@@ -15,6 +15,12 @@ public class AwaitExecutor {
 
 	private final Logger log = LoggerFactory.getLogger(AwaitExecutor.class);
 
+	private final DataSetResolver dataSetResolver;
+
+	public AwaitExecutor(DataSetResolver dataSetResolver) {
+		this.dataSetResolver = dataSetResolver;
+	}
+
 	public void execute(Await await, Method testMethod) {
 		String[] fileNames = await.value();
 		String profile = await.profile();
@@ -31,18 +37,5 @@ public class AwaitExecutor {
 			stopWatch.stop();
 			log.debug("Database verified asynchronously in {} ms.", stopWatch.getTime());
 		}
-	}
-
-	// beans and their setters:
-
-	private DataSetResolver dataSetResolver;
-
-	/**
-	 * Set dataset resolver
-	 *
-	 * @param dataSetResolver resolver
-	 */
-	public void setDataSetResolver(DataSetResolver dataSetResolver) {
-		this.dataSetResolver = dataSetResolver;
 	}
 }

@@ -19,7 +19,7 @@ import java.util.List;
  */
 public class DataSetResolver implements Keywords {
 
-	private final Logger log = LoggerFactory.getLogger(getClass());
+	private static final Logger log = LoggerFactory.getLogger(DataSetResolver.class);
 
 	private static final String DATA_SET_FILE_EXTENSION = ".xml";
 
