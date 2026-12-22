@@ -3,6 +3,7 @@ package net.sf.lightair.internal.junit;
 import net.sf.lightair.annotation.Setup;
 
 import java.lang.reflect.Method;
+import java.util.List;
 
 /**
  * Test rule helper to set up the database before test method execution.
@@ -15,7 +16,7 @@ public class SetupTestRule extends AbstractTestRule<Setup> {
 	 * @param testMethod Method on which the rule is being applied
 	 */
 	public SetupTestRule(Method testMethod) {
-		super(testMethod, Setup.class, Setup.List.class);
+		super(testMethod, Setup.class, Setup::profile, Setup::value);
 	}
 
 	/**
@@ -23,8 +24,9 @@ public class SetupTestRule extends AbstractTestRule<Setup> {
 	 */
 	@Override
 	public void before() {
-		if (null != getAnnotation()) {
-			setupExecutor.execute(getAnnotation(), getTestMethod());
+		for (String profile : getFileNamesByProfile().keySet()) {
+			List<String> fileNames = getFileNamesByProfile().get(profile);
+			setupExecutor.execute(getTestMethod(), profile, fileNames);
 		}
 	}
 

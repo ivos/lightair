@@ -21,7 +21,7 @@ public class DefaultClassSetupTest extends SetupTestBase {
 	@Test
 	@org.testng.annotations.Test
 	public void classNameXml() {
-		verifyPersons("Joe", "Jane");
+		verifyPersons("dcc1a", "dcc1b");
 	}
 
 	/**
@@ -30,7 +30,7 @@ public class DefaultClassSetupTest extends SetupTestBase {
 	@Test
 	@org.testng.annotations.Test
 	public void classNameMethodNameXml() {
-		verifyPersons("Joe", "Jane", "Sue");
+		verifyPersons("dccm1a", "dccm1b", "dccm1c");
 	}
 
 	/**
@@ -39,6 +39,6 @@ public class DefaultClassSetupTest extends SetupTestBase {
 	@Test
 	@org.testng.annotations.Test
 	public void methodNameXml() {
-		verifyPersons("Method", "Name", "Only");
+		verifyPersons("dm1a", "dm1b", "dm1c");
 	}
 }

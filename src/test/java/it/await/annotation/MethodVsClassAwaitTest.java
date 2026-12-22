@@ -30,9 +30,22 @@ public class MethodVsClassAwaitTest extends AwaitTestBase {
 	 */
 	@Test
 	@org.testng.annotations.Test
-	@Await({"custom-verify-1.xml", "custom-verify-2.xml"})
-	@Await({"custom-verify-1.xml", "custom-verify-2.xml"})
-	public void methodSetupList() {
+	@Await.List({
+		@Await("custom-verify-1.xml"),
+		@Await("custom-verify-2.xml")
+	})
+	public void methodAwaitList() {
+		scheduleFillPersons(2);
+	}
+
+	/**
+	 * Method with multiple Await annotations.
+	 */
+	@Test
+	@org.testng.annotations.Test
+	@Await("custom-verify-1.xml")
+	@Await("custom-verify-2.xml")
+	public void methodAwaitMultiple() {
 		scheduleFillPersons(2);
 	}
 }

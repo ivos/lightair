@@ -12,8 +12,10 @@ import org.testng.annotations.Listeners;
  */
 @ExtendWith(LightAir.class)
 @Listeners(LightAirNGListener.class)
-@Verify("ignored-1.xml")
-@Verify("ignored-2.xml")
+@Verify.List({
+	@Verify("ignored-1.xml"),
+	@Verify("ignored-2.xml")
+})
 public class MethodVsClassVerifyListTest extends VerifyTestBase {
 
 	/**
@@ -31,9 +33,22 @@ public class MethodVsClassVerifyListTest extends VerifyTestBase {
 	 */
 	@Test
 	@org.testng.annotations.Test
-	@Verify({"custom-verify-1.xml", "custom-verify-2.xml"})
-	@Verify({"custom-verify-1.xml", "custom-verify-2.xml"})
-	public void methodSetupList() {
+	@Verify.List({
+		@Verify("custom-verify-1.xml"),
+		@Verify("custom-verify-2.xml")
+	})
+	public void methodVerifyList() {
+		fillPersons(2);
+	}
+
+	/**
+	 * Method with multiple Verify annotations.
+	 */
+	@Test
+	@org.testng.annotations.Test
+	@Verify("custom-verify-1.xml")
+	@Verify("custom-verify-2.xml")
+	public void methodVerifyMultiple() {
 		fillPersons(2);
 	}
 }

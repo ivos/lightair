@@ -30,9 +30,22 @@ public class MethodVsClassVerifyTest extends VerifyTestBase {
 	 */
 	@Test
 	@org.testng.annotations.Test
-	@Verify({"custom-verify-1.xml", "custom-verify-2.xml"})
-	@Verify({"custom-verify-1.xml", "custom-verify-2.xml"})
-	public void methodSetupList() {
+	@Verify.List({
+		@Verify("custom-verify-1.xml"),
+		@Verify("custom-verify-2.xml")
+	})
+	public void methodVerifyList() {
+		fillPersons(2);
+	}
+
+	/**
+	 * Method with multiple Verify annotations.
+	 */
+	@Test
+	@org.testng.annotations.Test
+	@Verify("custom-verify-1.xml")
+	@Verify("custom-verify-2.xml")
+	public void methodVerifyMultiple() {
 		fillPersons(2);
 	}
 }

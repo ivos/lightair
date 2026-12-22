@@ -3,6 +3,7 @@ package net.sf.lightair.internal.junit;
 import net.sf.lightair.annotation.Await;
 
 import java.lang.reflect.Method;
+import java.util.List;
 
 /**
  * Test rule helper to verify the database after test method execution with asynchronous functionality.
@@ -15,7 +16,7 @@ public class AwaitTestRule extends AbstractTestRule<Await> {
 	 * @param testMethod Method on which the test rule is being applied
 	 */
 	public AwaitTestRule(Method testMethod) {
-		super(testMethod, Await.class, Await.List.class);
+		super(testMethod, Await.class, Await::profile, Await::value);
 	}
 
 	/**
@@ -23,8 +24,9 @@ public class AwaitTestRule extends AbstractTestRule<Await> {
 	 */
 	@Override
 	public void after() {
-		if (null != getAnnotation()) {
-			awaitExecutor.execute(getAnnotation(), getTestMethod());
+		for (String profile : getFileNamesByProfile().keySet()) {
+			List<String> fileNames = getFileNamesByProfile().get(profile);
+			awaitExecutor.execute(getTestMethod(), profile, fileNames);
 		}
 	}
 

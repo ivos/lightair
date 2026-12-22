@@ -8,7 +8,6 @@ import org.slf4j.LoggerFactory;
 import java.lang.reflect.Method;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -28,19 +27,19 @@ public class DataSetResolver implements Keywords {
 		this.testFileResolver = testFileResolver;
 	}
 
-	public List<URL> resolve(String profile, Method testMethod, String suffix, String... fileNames) {
+	public List<URL> resolve(String profile, Method testMethod, String suffix, List<String> fileNames) {
 		log.debug("Resolving dataset for method {} with suffix [{}] and configured file names {}.",
 			testMethod, suffix, fileNames);
 		try {
 			List<URL> resources = new ArrayList<>();
-			if (fileNames.length == 0) {
+			if (fileNames.isEmpty()) {
 				fileNames = addDefaultFile(testMethod, suffix, resources);
 			} else {
 				addExplicitFiles(testMethod.getDeclaringClass(), fileNames, resources);
 			}
 			return resources;
 		} catch (RuntimeException e) {
-			String datasetName = fileNames.length == 0 ? "<default>" : Arrays.toString(fileNames);
+			String datasetName = fileNames.isEmpty() ? "<default>" : String.valueOf(fileNames);
 			throw new RuntimeException("Dataset not found: " + datasetName + ".", e);
 		}
 	}
@@ -93,7 +92,7 @@ public class DataSetResolver implements Keywords {
 	 * @param resources  Default file is added to this list
 	 * @return Default dataset file name as a 1-sized array
 	 */
-	private String[] addDefaultFile(Method testMethod, String suffix, List<URL> resources) {
+	private List<String> addDefaultFile(Method testMethod, String suffix, List<URL> resources) {
 		Class<?> testClass = testMethod.getDeclaringClass();
 		String dataSetName = getDefaultClassMethodFileName(testMethod, testClass, suffix);
 		Optional<URL> url = testFileResolver.resolveIfExists(testClass, dataSetName);
@@ -106,7 +105,7 @@ public class DataSetResolver implements Keywords {
 			}
 		}
 		resources.add(url.get());
-		return new String[]{dataSetName};
+		return List.of(dataSetName);
 	}
 
 	/**
@@ -116,7 +115,7 @@ public class DataSetResolver implements Keywords {
 	 * @param fileNames Names of explicit files
 	 * @param files     Resolved explicit files are added to this list
 	 */
-	private void addExplicitFiles(Class<?> testClass, String[] fileNames, List<URL> files) {
+	private void addExplicitFiles(Class<?> testClass, List<String> fileNames, List<URL> files) {
 		for (String fileName : fileNames) {
 			URL resource = testFileResolver.resolve(testClass, fileName);
 			files.add(resource);

@@ -10,6 +10,7 @@ import org.testng.ITestResult;
 import org.testng.internal.ConstructorOrMethod;
 
 import java.lang.reflect.Method;
+import java.util.Arrays;
 
 import static net.sf.lightair.internal.junit.util.Factory.getFactory;
 
@@ -46,8 +47,8 @@ public class LightAirNGListener implements IInvokedMethodListener, ITestListener
 		if (method != null) {
 			Setup[] setups = getActiveSetupAnnotation(method);
 			if (null != setups) {
-				for (Setup set : setups) {
-					getFactory().getSetupExecutor().execute(set, method);
+				for (Setup setup : setups) {
+					getFactory().getSetupExecutor().execute(method, setup.profile(), Arrays.asList(setup.value()));
 				}
 			}
 		}
@@ -66,8 +67,8 @@ public class LightAirNGListener implements IInvokedMethodListener, ITestListener
 		if (method != null) {
 			Verify[] verifies = getActiveVerifyAnnotation(method);
 			if (null != verifies) {
-				for (Verify ver : verifies) {
-					getFactory().getVerifyExecutor().execute(ver, method);
+				for (Verify verify : verifies) {
+					getFactory().getVerifyExecutor().execute(method, verify.profile(), Arrays.asList(verify.value()));
 				}
 			}
 		}

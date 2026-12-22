@@ -3,13 +3,10 @@ package net.sf.lightair.internal.junit.util;
 import net.sf.lightair.internal.TestFileResolver;
 import net.sf.lightair.internal.junit.AbstractTestRule;
 import net.sf.lightair.internal.junit.AwaitExecutor;
-import net.sf.lightair.internal.junit.AwaitListTestRule;
 import net.sf.lightair.internal.junit.AwaitTestRule;
 import net.sf.lightair.internal.junit.SetupExecutor;
-import net.sf.lightair.internal.junit.SetupListTestRule;
 import net.sf.lightair.internal.junit.SetupTestRule;
 import net.sf.lightair.internal.junit.VerifyExecutor;
-import net.sf.lightair.internal.junit.VerifyListTestRule;
 import net.sf.lightair.internal.junit.VerifyTestRule;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -87,20 +84,8 @@ public class Factory {
 		return rule;
 	}
 
-	public SetupListTestRule getSetupListTestRule(Method testMethod) {
-		SetupListTestRule rule = new SetupListTestRule(testMethod);
-		rule.setSetupExecutor(setupExecutor);
-		return rule;
-	}
-
 	public VerifyTestRule getVerifyTestRule(Method testMethod) {
 		VerifyTestRule rule = new VerifyTestRule(testMethod);
-		rule.setVerifyExecutor(verifyExecutor);
-		return rule;
-	}
-
-	public VerifyListTestRule getVerifyListTestRule(Method testMethod) {
-		VerifyListTestRule rule = new VerifyListTestRule(testMethod);
 		rule.setVerifyExecutor(verifyExecutor);
 		return rule;
 	}
@@ -111,20 +96,11 @@ public class Factory {
 		return rule;
 	}
 
-	public AwaitListTestRule getAwaitListTestRule(Method testMethod) {
-		AwaitListTestRule rule = new AwaitListTestRule(testMethod);
-		rule.setAwaitExecutor(awaitExecutor);
-		return rule;
-	}
-
 	public List<AbstractTestRule<?>> getAllTestRules(Method testMethod) {
 		return Arrays.asList(
 			getSetupTestRule(testMethod),
-			getSetupListTestRule(testMethod),
 			getVerifyTestRule(testMethod),
-			getVerifyListTestRule(testMethod),
-			getAwaitTestRule(testMethod),
-			getAwaitListTestRule(testMethod)
+			getAwaitTestRule(testMethod)
 		);
 	}
 }

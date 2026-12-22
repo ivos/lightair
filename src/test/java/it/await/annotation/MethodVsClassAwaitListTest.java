@@ -12,9 +12,11 @@ import org.testng.annotations.Listeners;
  */
 @ExtendWith(LightAir.class)
 @Listeners(LightAirNGListener.class)
-@Await("ignored-1.xml")
-@Await("ignored-2.xml")
-public class MethodVsClassAwaitListTest extends AwaitTestBase {
+@Await.List({
+	@Await("ignored-1.xml"),
+	@Await("ignored-2.xml")
+})
+class MethodVsClassAwaitListTest extends AwaitTestBase {
 
 	/**
 	 * Method with Await.
@@ -31,9 +33,22 @@ public class MethodVsClassAwaitListTest extends AwaitTestBase {
 	 */
 	@Test
 	@org.testng.annotations.Test
-	@Await({"custom-verify-1.xml", "custom-verify-2.xml"})
-	@Await({"custom-verify-1.xml", "custom-verify-2.xml"})
-	public void methodSetupList() {
+	@Await.List({
+		@Await("custom-verify-1.xml"),
+		@Await("custom-verify-2.xml")
+	})
+	public void methodAwaitList() {
+		scheduleFillPersons(2);
+	}
+
+	/**
+	 * Method with multiple Await annotations.
+	 */
+	@Test
+	@org.testng.annotations.Test
+	@Await("custom-verify-1.xml")
+	@Await("custom-verify-2.xml")
+	public void methodAwaitMultiple() {
 		scheduleFillPersons(2);
 	}
 }
