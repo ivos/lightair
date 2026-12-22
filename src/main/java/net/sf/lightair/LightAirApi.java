@@ -84,7 +84,7 @@ public class LightAirApi implements Keywords {
 	 */
 	public static void initialize(String propertiesFileName) {
 		State.initialize(propertiesFileName);
-		Factory.initialize();
+		Factory.initialize(getState().getProperties());
 	}
 
 	/**
@@ -112,7 +112,7 @@ public class LightAirApi implements Keywords {
 	 */
 	public static void reInitialize() {
 		State.reInitialize();
-		Factory.initialize();
+		Factory.initialize(getState().getProperties());
 	}
 
 	/**

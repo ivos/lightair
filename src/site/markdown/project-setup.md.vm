@@ -62,13 +62,15 @@ Logback is recommended.
 #[[### Test resources]]#
 
 Keep the XML dataset files next to the test class, in the same package.
-This way you are not required to chase them all over the project
-or switch regularly between the test class directory and test resources directory.
+In this way you are not required to switch regularly between the test class directory
+and the test resources directory.
 
-There are 2 options how to support this:
+Light Air by default reads the XML dataset files from the classpath,
+however Maven is not copying XML dataset files from Java source directories to the classpath automatically.
 
-- Light Air by default reads the XML dataset files from the classpath,
-  so e.g. in a Maven project you can copy the XML dataset files to the classpath like this:
+To support collocation of XML dataset files with the Java test classes, you have two options:
+
+- You can set up Maven to copy the XML dataset files to the classpath manually like this:
     ```xml
     <build>
       <testResources>
@@ -82,24 +84,11 @@ There are 2 options how to support this:
     </build>
     ```
 - Alternatively, you can let Light Air read the XML dataset files directly from the test sources directory.
-  [Configure](features/configure.html) the `LIGHT_AIR_TEST_SOURCES_DIRECTORY` property to enable this.
-  E.g. in a Maven project you can set it to `src/test/java` like this:
-  ```xml
-  <build>
-    <pluginManagement>
-    <plugin>
-      <groupId>org.apache.maven.plugins</groupId>
-      <artifactId>maven-failsafe-plugin</artifactId>
-      <configuration>
-        <environmentVariables>
-          <LIGHT_AIR_TEST_SOURCES_DIRECTORY>src/test/java</LIGHT_AIR_TEST_SOURCES_DIRECTORY>
-        </environmentVariables>
-      </configuration>
-    </plugin>
-    </pluginManagement>
-  </build>
+  [Configure](features/configure.html) the `test.sources.directory` property
+  in the main properties file to enable this.
+  ```properties
+  test.sources.directory=src/test/java
   ```
-
 
 #[[### Integration tests profile]]#
 

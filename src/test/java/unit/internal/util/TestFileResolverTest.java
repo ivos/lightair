@@ -1,20 +1,22 @@
 package unit.internal.util;
 
-import net.sf.lightair.internal.junit.util.DataSetResolver;
+import net.sf.lightair.internal.Keywords;
+import net.sf.lightair.internal.TestFileResolver;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.net.URL;
+import java.util.Map;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-public class DataSetResolverTest {
+public class TestFileResolverTest implements Keywords {
 
-	DataSetResolver r = new DataSetResolver();
+	TestFileResolver r = new TestFileResolver(Map.of(DEFAULT_PROFILE, Map.of()));
 	Class<?> testClass;
 	String fileName = "file.txt";
 
@@ -23,20 +25,20 @@ public class DataSetResolverTest {
 
 	@BeforeEach
 	public void before() throws Exception {
-		testClass = DataSetResolverTest.class.getDeclaredMethod("aMethod", (Class<?>[]) null)
+		testClass = TestFileResolverTest.class.getDeclaredMethod("aMethod", (Class<?>[]) null)
 			.getDeclaringClass();
 	}
 
 	@Test
 	public void resolveIfExists_Exists() {
-		URL url = r.resolveIfExists(testClass, fileName);
-		assertNotNull(url);
-		assertEquals(fileName, new File(url.getPath()).getName());
+		Optional<URL> url = r.resolveIfExists(testClass, fileName);
+		assertTrue(url.isPresent());
+		assertEquals(fileName, new File(url.get().getPath()).getName());
 	}
 
 	@Test
 	public void resolveIfExists_NotExists() {
-		assertNull(r.resolveIfExists(testClass, "nonexistent"));
+		assertTrue(r.resolveIfExists(testClass, "nonexistent").isEmpty());
 	}
 
 	@Test

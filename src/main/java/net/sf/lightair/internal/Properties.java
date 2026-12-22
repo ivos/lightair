@@ -27,6 +27,7 @@ public class Properties implements Keywords {
 		put(ENV_DATABASE_PASSWORD, DATABASE_PASSWORD);
 		put(ENV_DATABASE_SCHEMA, DATABASE_SCHEMA);
 		put(ENV_TIME_DIFFERENCE_LIMIT_MILLIS, TIME_DIFFERENCE_LIMIT_MILLIS);
+		put(ENV_TEST_SOURCES_DIRECTORY, TEST_SOURCES_DIRECTORY);
 	}};
 
 	public static Map<String, Map<String, String>> load(String fileName) {

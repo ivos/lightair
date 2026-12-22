@@ -1,17 +1,16 @@
 package net.sf.lightair.internal.junit.util;
 
 import net.sf.lightair.internal.Keywords;
+import net.sf.lightair.internal.TestFileResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Method;
-import java.net.MalformedURLException;
 import java.net.URL;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Resolves dataset files by their file names relative to the class declaring
@@ -23,17 +22,10 @@ public class DataSetResolver implements Keywords {
 
 	private static final String DATA_SET_FILE_EXTENSION = ".xml";
 
-	private static String testSourcesDirectory;
+	private final TestFileResolver testFileResolver;
 
-	{
-		testSourcesDirectory = System.getenv(ENV_TEST_SOURCES_DIRECTORY);
-		if (testSourcesDirectory != null) {
-			log.info("Set up test sources directory from system property {}, reading dataset files from [{}].",
-				ENV_TEST_SOURCES_DIRECTORY, testSourcesDirectory);
-		} else {
-			log.info("System property {} is not set, reading dataset files from classpath.",
-				ENV_TEST_SOURCES_DIRECTORY);
-		}
+	public DataSetResolver(TestFileResolver testFileResolver) {
+		this.testFileResolver = testFileResolver;
 	}
 
 	public List<URL> resolve(String profile, Method testMethod, String suffix, String... fileNames) {
@@ -104,18 +96,17 @@ public class DataSetResolver implements Keywords {
 	 */
 	private String[] addDefaultFile(Method testMethod, String suffix, List<URL> resources) {
 		Class<?> testClass = testMethod.getDeclaringClass();
-		String dataSetName = getDefaultClassMethodFileName(testMethod,
-			testClass, suffix);
-		URL url = resolveIfExists(testClass, dataSetName);
-		if (null == url) {
+		String dataSetName = getDefaultClassMethodFileName(testMethod, testClass, suffix);
+		Optional<URL> url = testFileResolver.resolveIfExists(testClass, dataSetName);
+		if (url.isEmpty()) {
 			dataSetName = getDefaultMethodFileName(testMethod, suffix);
-			url = resolveIfExists(testClass, dataSetName);
-			if (null == url) {
+			url = testFileResolver.resolveIfExists(testClass, dataSetName);
+			if (url.isEmpty()) {
 				dataSetName = getDefaultClassFileName(testClass, suffix);
-				url = resolve(testClass, dataSetName);
+				url = Optional.of(testFileResolver.resolve(testClass, dataSetName));
 			}
 		}
-		resources.add(url);
+		resources.add(url.get());
 		return new String[]{dataSetName};
 	}
 
@@ -128,52 +119,8 @@ public class DataSetResolver implements Keywords {
 	 */
 	private void addExplicitFiles(Class<?> testClass, String[] fileNames, List<URL> files) {
 		for (String fileName : fileNames) {
-			URL resource = resolve(testClass, fileName);
+			URL resource = testFileResolver.resolve(testClass, fileName);
 			files.add(resource);
 		}
-	}
-
-	/**
-	 * Resolve a file by its name relative to a class declaring the test method.
-	 *
-	 * @param testClass Test class
-	 * @param fileName  File name to resolve
-	 * @return Resolved file
-	 */
-	public URL resolve(Class<?> testClass, String fileName) {
-		URL url = resolveIfExists(testClass, fileName);
-		if (null == url) {
-			throw new RuntimeException("Data set not found [" + fileName + "].");
-		}
-		return url;
-	}
-
-	/**
-	 * Resolve a file by its name relative to a class declaring the test method.
-	 *
-	 * @param testClass Test class
-	 * @param fileName  File name to resolve
-	 * @return Resolved file or null if no such file exists
-	 */
-	public URL resolveIfExists(Class<?> testClass, String fileName) {
-		if (testSourcesDirectory != null) {
-			log.trace("Resolving dataset file [{}] from test sources [{}] relative to class [{}].",
-				fileName, testSourcesDirectory, testClass);
-			String relativePath = fileName.startsWith("/") ? fileName.substring(1) : fileName;
-			Path candidate = Path.of(testSourcesDirectory)
-				.resolve(testClass.getPackageName().replace('.', '/'))
-				.resolve(relativePath);
-			if (Files.isRegularFile(candidate)) {
-				try {
-					return candidate.toUri().toURL();
-				} catch (MalformedURLException e) {
-					throw new RuntimeException("Invalid URL for dataset file [" + candidate + "].", e);
-				}
-			}
-			return null;
-		}
-
-		log.trace("Resolving dataset file [{}] from classpath relative to class [{}].", fileName, testClass);
-		return testClass.getResource(fileName);
 	}
 }

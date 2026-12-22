@@ -27,7 +27,7 @@ calls.
 To generate XSD files:
 
 ```java
-LightAirApi.initialize(LightAirApi.getPropertiesFileName());
+LightAirApi.initialize();
 LightAirApi.generateXsd();
 LightAirApi.shutdown();
 ```
@@ -38,7 +38,7 @@ To set up and verify the database:
 Map<String, List<String>> fileNames = new HashMap<>();
 fileNames.put(Keywords.DEFAULT_PROFILE, List.of("my-dataset-1.xml", "my-dataset-2.xml"));
 
-LightAirApi.initialize(LightAirApi.getPropertiesFileName());
+LightAirApi.initialize();
 LightAirApi.setup(fileNames);
 // ...execute function under test...
 LightAirApi.verify(fileNames);

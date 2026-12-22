@@ -17,6 +17,7 @@ public interface Keywords {
 	//   Directories
 	String XSD_DIRECTORY = "xsd.directory";
 	String AUTO_INDEX_DIRECTORY = "auto.index.directory";
+	String TEST_SOURCES_DIRECTORY = "test.sources.directory";
 
 	// Environment variable names
 	String ENV_PROPERTIES_PROPERTY_NAME = "LIGHT_AIR_PROPERTIES";

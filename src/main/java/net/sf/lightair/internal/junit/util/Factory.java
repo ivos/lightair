@@ -1,5 +1,6 @@
 package net.sf.lightair.internal.junit.util;
 
+import net.sf.lightair.internal.TestFileResolver;
 import net.sf.lightair.internal.junit.AbstractTestRule;
 import net.sf.lightair.internal.junit.AwaitExecutor;
 import net.sf.lightair.internal.junit.AwaitListTestRule;
@@ -16,6 +17,7 @@ import org.slf4j.LoggerFactory;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Factory class for JUnit test rules.
@@ -24,6 +26,7 @@ public class Factory {
 
 	private final Logger log = LoggerFactory.getLogger(Factory.class);
 
+	private TestFileResolver testFileResolver;
 	private DataSetResolver dataSetResolver;
 	private SetupExecutor setupExecutor;
 	private VerifyExecutor verifyExecutor;
@@ -41,15 +44,16 @@ public class Factory {
 		return factory;
 	}
 
-	public static void initialize() {
+	public static void initialize(Map<String, Map<String, String>> properties) {
 		Factory theFactory = new Factory();
-		theFactory.performInitialization();
+		theFactory.performInitialization(properties);
 		factory = theFactory;
 	}
 
-	private void performInitialization() {
+	private void performInitialization(Map<String, Map<String, String>> properties) {
 		log.debug("Initializing factory.");
-		dataSetResolver = new DataSetResolver();
+		testFileResolver = new TestFileResolver(properties);
+		dataSetResolver = new DataSetResolver(testFileResolver);
 		setupExecutor = new SetupExecutor(dataSetResolver);
 		verifyExecutor = new VerifyExecutor(dataSetResolver);
 		awaitExecutor = new AwaitExecutor(dataSetResolver);

@@ -58,12 +58,13 @@ multiple databases on the same test class or test method.
 
 **Set up the base directory for the resolution of XML dataset files**\
 Light Air by default reads the XML dataset files from the classpath.
-Alternatively, if the `LIGHT_AIR_TEST_SOURCES_DIRECTORY` system (environment) property is set,
-Light Air will look for XML dataset files in this directory instead.
+You can override this by setting the `test.sources.directory` in the main properties file:
 
-```bash
-LIGHT_AIR_TEST_SOURCES_DIRECTORY=src/test/java java ...
+```properties
+test.sources.directory=src/test/java
 ```
+
+Light Air will then look for XML dataset files in this directory instead.
 
 **Override XSD directory**\
 Light Air by default generates XSD file\(s) into the `src/test/java` directory.
@@ -84,7 +85,7 @@ auto.index.directory=my/auto/index/directory
 
 ## Override properties using environment variables
 
-You can override the following Light Air properties using environment variables:
+You can override the following Light Air properties of the default profile using environment variables:
 
 | Light Air property           | Environment variable                   |
 |------------------------------|----------------------------------------|
@@ -94,6 +95,7 @@ You can override the following Light Air properties using environment variables:
 | database.password            | LIGHT_AIR_DATABASE_PASSWORD            |
 | database.schema              | LIGHT_AIR_DATABASE_SCHEMA              |
 | time.difference.limit.millis | LIGHT_AIR_TIME_DIFFERENCE_LIMIT_MILLIS |
+| test.sources.directory       | LIGHT_AIR_TEST_SOURCES_DIRECTORY       |
 
 <p>
 <a href="generate-xsd.html" class="btn" style="float: right;">
