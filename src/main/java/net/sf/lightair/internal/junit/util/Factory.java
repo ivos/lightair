@@ -59,6 +59,10 @@ public class Factory {
 		awaitExecutor = new AwaitExecutor(dataSetResolver);
 	}
 
+	public TestFileResolver getTestFileResolver() {
+		return testFileResolver;
+	}
+
 	public DataSetResolver getDataSetResolver() {
 		return dataSetResolver;
 	}

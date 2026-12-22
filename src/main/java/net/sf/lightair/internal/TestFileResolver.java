@@ -47,7 +47,7 @@ public class TestFileResolver implements Keywords {
 	 */
 	public Optional<URL> resolveIfExists(Class<?> testClass, String fileName) {
 		if (testSourcesDirectory != null) {
-			log.trace("Resolving dataset file [{}] from test sources [{}] relative to class [{}].",
+			log.trace("Resolving test file [{}] from test sources [{}] relative to class [{}].",
 				fileName, testSourcesDirectory, testClass);
 			String relativePath = fileName.startsWith("/") ? fileName.substring(1) : fileName;
 			Path candidate = Path.of(testSourcesDirectory)
@@ -57,13 +57,13 @@ public class TestFileResolver implements Keywords {
 				try {
 					return Optional.of(candidate.toUri().toURL());
 				} catch (MalformedURLException e) {
-					throw new RuntimeException("Invalid URL for dataset file [" + candidate + "].", e);
+					throw new RuntimeException("Invalid URL for test file [" + candidate + "].", e);
 				}
 			}
 			return Optional.empty();
 		}
 
-		log.trace("Resolving dataset file [{}] from classpath relative to class [{}].", fileName, testClass);
+		log.trace("Resolving test file [{}] from classpath relative to class [{}].", fileName, testClass);
 		return Optional.ofNullable(testClass.getResource(fileName));
 	}
 }
