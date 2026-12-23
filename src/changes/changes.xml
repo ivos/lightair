@@ -5,6 +5,11 @@
 		<title>Changes</title>
 	</properties>
 	<body>
+		<release date="2026-12-23" version="4.2.0" description="Add test.sources.directory. Repeatable annotations.">
+			<action type="add">Add test.sources.directory property.</action>
+			<action type="add">Make annotations repeatable. Stop requiring explicit @Setup.List, etc.</action>
+			<action type="fix">Merge all datasets for a given profile into one, executed at once.</action>
+		</release>
 		<release date="2026-11-23" version="4.1.0" description="Time zone support. Fix throw error from invocation.">
 			<action type="add">Support time zone in dataset values.</action>
 			<action type="fix">Throw error from invocation, instead of calling Verify.</action>
